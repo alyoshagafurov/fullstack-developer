@@ -62,7 +62,8 @@ export function proxy(request: NextRequest) {
 /*
  * Whether a bare address should send this visitor to its Russian page.
  *
- * A first visit from a Russian-reading browser goes to /ru. Local clients in
+ * A first visit to the home page goes to /ru unless the browser puts English
+ * first; any other first visit goes to /ru from a Russian-reading browser. Local clients in
  * Tajikistan and abroad are equal audiences, so the browser decides — but only
  * once: a language picked in the switcher is stored in a cookie and outranks it.
  *
@@ -83,7 +84,10 @@ function sendToRussian(request: NextRequest, pathname: string): boolean {
   if (!isPageVisit(request) || isCrawler(request.headers.get('user-agent'))) return false;
   const chosen = request.cookies.get(LANG_COOKIE)?.value;
   if (chosen) return chosen === 'ru' && pathname === '/';
-  return prefersRussian(request.headers.get('accept-language'));
+  const languages = request.headers.get('accept-language');
+  // The home page opens in Russian unless the browser asks for English first.
+  if (pathname === '/') return !prefersEnglish(languages);
+  return prefersRussian(languages);
 }
 
 /** A browser opening a page, not the client router or a server action. */
@@ -111,6 +115,10 @@ function prefersRussian(header: string | null): boolean {
   if (!header) return false;
   const first = header.split(',')[0]?.trim().split(';')[0]?.toLowerCase() ?? '';
   return RUSSIAN_READERS.has(first.split('-')[0] ?? '');
+}
+
+function prefersEnglish(header: string | null): boolean {
+  return (header?.split(',')[0]?.trim().toLowerCase() ?? '').startsWith('en');
 }
 
 export const config = {

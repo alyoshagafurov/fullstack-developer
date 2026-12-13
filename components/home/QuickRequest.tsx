@@ -98,17 +98,28 @@ export function QuickRequest(props: Props) {
     <section id="builder" className="a-request">
       <div className="a-wrap">
         <div className="a-brief-heading">
-          <h2>{t('Обсудим проект?', 'Have a project?', 'Лоиҳа доред?')}</h2>
+          <h2>
+            {t(
+              'Не знаете, что вам нужно — сайт, бот или магазин?',
+              'Not sure what you need — a website, a bot or a store?',
+              'Намедонед, чӣ лозим аст — сомона, бот ё мағоза?',
+            )}
+          </h2>
           <p>
             {t(
-              'Ответьте на несколько вопросов. Я предложу решение и назову стоимость.',
-              'Answer a few questions and I’ll suggest an approach and price.',
-              'Ба чанд савол ҷавоб диҳед. Ман роҳи ҳал ва нархро пешниҳод мекунам.',
+              'Ответьте на пару вопросов — подскажу решение и цену.',
+              'Answer a couple of questions and I’ll suggest a solution and a price.',
+              'Ба ду-се савол ҷавоб диҳед — роҳи ҳал ва нархро мегӯям.',
             )}
           </p>
-          <a href={'https://t.me/' + site.contact.telegram} target="_blank" rel="noreferrer">
-            {t('Написать в Telegram', 'Message on Telegram', 'Дар Telegram нависед')} ↗
-          </a>
+          <div className="a-direct">
+            <a href={'https://t.me/' + site.contact.telegram} target="_blank" rel="noreferrer">
+              Telegram ↗
+            </a>
+            <a href={'https://wa.me/' + site.contact.whatsapp} target="_blank" rel="noreferrer">
+              WhatsApp ↗
+            </a>
+          </div>
         </div>
         {receipt ? (
           <div className="a-brief a-received" role="status">

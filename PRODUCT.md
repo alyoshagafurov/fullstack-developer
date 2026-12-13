@@ -29,7 +29,7 @@ One person does the whole product — idea, design, code, server and launch — 
 
 - Four directions to lead with: websites and landing pages; online stores; Telegram bots and Mini Apps; web apps and CRM. The full list of fourteen services stays on /prices and /services.
 - Request form (/start, four short steps) posts to /api/lead and notifies the owner in Telegram.
-- WhatsApp: +992 918 79 32 31 (wa.me/992918793231). Telegram: @alishergafurovv. Email: gafurovalyosha@gmail.com.
+- WhatsApp: +992 918 79 32 31 (wa.me/992918793231). Telegram: @alishergafurov. Email: gafurovalyosha@gmail.com.
 - Prices: somoni on /ru, dollars on the English site (converted, labelled approximate).
 - Do not run `prisma db push`: the database is shared with an older site.
 - Site copy lives in lib/i18n (en.ts, ru.ts) and lib/content; the owner's wording is authoritative.
@@ -37,7 +37,7 @@ One person does the whole product — idea, design, code, server and launch — 
 ## Brand Commitments
 
 - Name: Алишер Гафуров / Alisher Gafurov; brand "aly", always lowercase; wordmark at public/brand/wordmark.webp.
-- Fonts pinned by the owner: BBH Bogle (bold, headings only), Nunito Sans (thin, small text only), Pacifico (handwritten accent, decoration only).
+- Apple UI/UX throughout. Use the native system typeface on Apple devices, with Inter as a fallback. Restrained motion, familiar controls and generous spacing.
 - The site must be clean, with a lot of air.
 - Every section: one big headline, a small piece of text somewhere in a corner for those who want to read. No long enumerated lists (no "01 Заявка / 02 Консультация / …" steps).
 - Motion should make the site feel alive (motion.dev, GSAP), but content must be visible immediately.
@@ -47,7 +47,7 @@ One person does the whole product — idea, design, code, server and launch — 
 - Published cases in the database (ArusDomod, ArusDomod.shop, AutoShine, TajShop, Arzon-Parfume at the time of writing) with screenshots in Vercel Blob.
 - Seven published client testimonials (Maftuna — SEO, mimi agency; Rasul — videographer, mimi; Irina; others).
 - Owner photographs in public/photo and public/gallery; device renders in public/objects.
-- Figures, reconciled: 50+ projects, 3–4 years of experience (the owner's own figure), 10+ technologies. The old "2 years as a developer" stat was dropped because it contradicted the 3–4 years; the Telegram bot still says 60+ projects and must be aligned when the bot is redone. Do not invent metrics, clients, logos or results the owner has not provided.
+- Figures, reconciled: 60+ projects, 3–4 years of experience (the owner's own figure), 10+ technologies. The old "2 years as a developer" stat was dropped because it contradicted the 3–4 years; the Telegram bot still says 60+ projects and must be aligned when the bot is redone. Do not invent metrics, clients, logos or results the owner has not provided.
 
 ## Product Principles
 

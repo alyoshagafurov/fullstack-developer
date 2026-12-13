@@ -251,7 +251,7 @@ export const en = {
     whatsapp: 'WhatsApp',
     whatsappText: 'Hello! I would like to discuss a project.',
     skipToContent: 'Skip to content',
-    getQuote: 'Send a request',
+    getQuote: 'Discuss your project',
     seeWork: 'See my work',
     learnMore: 'Learn more',
     seeServices: 'See services',
@@ -274,7 +274,7 @@ export const en = {
     about: 'About me',
     contacts: 'Contact',
     process: 'How it works',
-    start: 'Send a request',
+    start: 'Discuss your project',
   },
 
   header: {
@@ -312,13 +312,33 @@ export const en = {
   showroom: {
     eyebrow: 'Alisher Gafurov · developer in Dushanbe',
     title: ['Clients are looking for you online.', 'What do they find?'],
-    sub: 'I build websites, online stores and Telegram bots that get people writing to you. On my own — from idea to launch.',
+    sub: 'I build websites, online stores and Telegram bots for businesses, from idea to launch.',
     cta: 'Discuss a project',
     /** Beside the main button: the promise, put first — the draft, then the payment. */
     ctaNote: [PROMISE.en.draft, PROMISE.en.payment] as string[],
+    reelLink: 'See my work in 22 seconds',
+    reel: {
+      title: 'My work in 22 seconds',
+      description: `${PROJECTS} projects. See ArusDomod, AutoShine and mimi in the video.`,
+      demo: 'Try the FORMA catalog',
+      calculator: 'Estimate missed inquiries',
+      videoLabel: 'A short video of Alisher Gafurov’s projects',
+      download: 'Open the video',
+    },
+    calculator: {
+      title: 'How many inquiries went unanswered?',
+      description: 'Estimate how many orders you might have received from a month of missed messages.',
+      unanswered: 'Unanswered messages per month',
+      conversion: 'Share of answered inquiries that become orders, %',
+      averageCheck: 'Average order value, USD',
+      calculate: 'Calculate',
+      orders: 'Potential orders',
+      revenue: 'Potential revenue, USD',
+      note: 'An estimate based on the purchase rate for messages you usually answer.',
+      contact: 'Discuss inquiries on WhatsApp',
+    },
     /** Read out in place of the laptop and the phone on the first screen. */
     screens: 'Live client sites: ArusDomod on a laptop, mimi on a phone',
-    specsLabel: 'At a glance',
     specs: [
       { value: '2–3', label: 'days to a first draft' },
       { value: PROJECTS, label: 'projects' },
@@ -326,12 +346,12 @@ export const en = {
       // its own words: "50% / you pay only if…" would not read as English
       { value: '50%', label: 'paid only if you like the draft' },
     ],
-    stepsTitle: 'How I work — 3 steps, no risk.',
+    stepsTitle: 'How a project starts',
     steps: ['You tell me what you need', 'In 2–3 days I show you a draft', 'You pay 50% only if you like it'],
     workTitle: 'Case studies.',
     workSub: 'Real projects, running right now: what there was before, and what there is now.',
     /** While no project on the home has its «before → after» yet: the line promises only what the page shows. */
-    workSubPlain: 'Real projects, running right now.',
+    workSubPlain: 'Websites and stores I built for businesses.',
     workAll: 'All projects',
     labels: { year: 'Year', before: 'Before', after: 'After' },
     openSite: 'Open the site',
@@ -416,7 +436,7 @@ export const en = {
     originOffline: 'will reply in the morning',
     closeTitle: 'Your idea. My code.',
     closeNote: 'A request takes two minutes and commits you to nothing. I reply within a day.',
-    closeForm: 'Send a request',
+    closeForm: 'Discuss your project',
     prev: 'Previous review',
     next: 'Next review',
   },

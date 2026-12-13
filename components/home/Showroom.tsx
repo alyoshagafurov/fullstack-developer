@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, animate, motion, useInView, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowIcon, ChevronIcon, WhatsAppIcon } from '@/components/museum/Icons';
 import { isPlaceholder, visibleText } from '@/lib/content/placeholders';
 
@@ -142,6 +142,7 @@ export function Hero({
   cta,
   ctaHref,
   ctaNote,
+  reelLink,
   screens,
 }: {
   eyebrow: string;
@@ -151,6 +152,7 @@ export function Hero({
   ctaHref: string;
   /** The promise, set beside the button, one checked line per half: the draft, then the payment. */
   ctaNote: readonly string[];
+  reelLink: string;
   screens: HeroScreens;
 }) {
   /*
@@ -193,82 +195,12 @@ export function Hero({
               ))}
             </ul>
           </div>
+          <a href="#showreel" className={`${textLink('sm')} mt-4 text-bone-2 hover:text-bone`}>{reelLink}</a>
         </div>
 
         <div className="lg:col-span-6">
           <HeroStage screens={screens} />
         </div>
-      </div>
-    </section>
-  );
-}
-
-/* =============================================================== specs */
-
-/*
- * A figure that counts up when it comes into view.
- *
- * The real figure is the one text the server renders — for search engines,
- * for screen readers and for a reader who asked for less motion — and it
- * stays there until the figure scrolls in. Only a figure that started below
- * the fold counts: the moment it enters the view (while its Reveal is still
- * transparent) it drops to zero and runs up to the real value, ending on the
- * exact text it started with. Only a plain number with a suffix counts
- * ('60+', '50%', '3'); a range like '1–3' is shown as it is.
- */
-function Count({ value }: { value: string }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const reduce = useReducedMotion();
-  const seen = useInView(ref, { once: true, margin: '0px 0px -10% 0px' });
-  const [shown, setShown] = useState(value);
-  const belowFold = useRef(false);
-  const match = /^(\d+)(\D*)$/.exec(value);
-  const target = match ? Number(match[1]) : null;
-  const suffix = match?.[2] ?? '';
-
-  useEffect(() => {
-    // asked once, on mount: does the figure start below the fold?
-    const el = ref.current;
-    belowFold.current = !!el && el.getBoundingClientRect().top > window.innerHeight;
-  }, []);
-
-  useEffect(() => {
-    if (!seen || !belowFold.current || reduce || target === null) return;
-    belowFold.current = false;
-    const controls = animate(0, target, {
-      duration: 1.6,
-      ease: EASE,
-      onUpdate: (n) => setShown(`${Math.round(n)}${suffix}`),
-      onComplete: () => setShown(value),
-    });
-    return () => {
-      controls.stop();
-      setShown(value);
-    };
-  }, [seen, reduce, target, suffix, value]);
-
-  return <span ref={ref}>{shown}</span>;
-}
-
-export function Specs({ label, items }: { label: string; items: readonly { value: string; label: string }[] }) {
-  return (
-    <section data-tone="dark" aria-labelledby="specs-title" className="bg-black pb-24 text-bone md:pb-32">
-      <h2 id="specs-title" className="sr-only">
-        {label}
-      </h2>
-      <div className="hall">
-        <ul className="grid grid-cols-2 gap-x-6 gap-y-12 border-t border-seam pt-12 md:pt-16 lg:grid-cols-4 lg:gap-x-10">
-          {items.map((item, i) => (
-            <li key={item.label}>
-              <Reveal delay={i * 0.08}>
-                <p className={`${display} text-[clamp(3rem,6vw,5.25rem)] leading-none tabular-nums`}>
-                  <Count value={item.value} />
-                </p>
-                <p className="mt-3 max-w-[18ch] text-[0.9375rem] leading-snug text-bone-2 md:text-[1.0625rem]">{item.label}</p>
-              </Reveal>
-            </li>
-          ))}
-        </ul>
       </div>
     </section>
   );
