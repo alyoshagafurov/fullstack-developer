@@ -55,6 +55,7 @@ export function useBrief({
   copy,
   serverWordsOk,
   draftKey,
+  resumeStep = false,
   initial,
   onSent,
 }: {
@@ -62,6 +63,7 @@ export function useBrief({
   /** The server words its complaints in Russian; other languages show `check`. */
   serverWordsOk: boolean;
   draftKey: string;
+  resumeStep?: boolean;
   /** Answers known before the form opens, such as a direction picked on the home page. */
   initial?: Partial<BriefValues>;
   onSent: (sent: BriefSent, values: BriefValues) => void;
@@ -74,6 +76,7 @@ export function useBrief({
   const [sending, setSending] = useState(false);
   const startedAt = useRef(Date.now());
   const restored = useRef(false);
+  const [loaded,setLoaded]=useState(false);
 
   const last = step === BRIEF_SCREENS - 1;
 
@@ -101,22 +104,25 @@ export function useBrief({
     try {
       const raw = sessionStorage.getItem(draftKey);
       if (raw) {
-        setValues({ ...EMPTY, ...(JSON.parse(raw) as Partial<BriefValues>), ...stripEmpty(initial) });
+        const { screen, ...draft } = JSON.parse(raw);
+        setValues({ ...EMPTY, ...draft, ...stripEmpty(initial) });
+        if (resumeStep && Number.isInteger(screen) && screen >= 0 && screen < BRIEF_SCREENS) setStep(screen);
         restored.current = true;
       }
     } catch {
       // Blocked or full storage is not a reason to fail a form.
     }
+    setLoaded(true);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- read once, on open
   }, [draftKey]);
 
   useEffect(() => {
     try {
-      sessionStorage.setItem(draftKey, JSON.stringify(values));
+      if (loaded) sessionStorage.setItem(draftKey, JSON.stringify(resumeStep ? { ...values, screen: step } : values));
     } catch {
       /* ignore */
     }
-  }, [draftKey, values]);
+  }, [draftKey, values, step, resumeStep, loaded]);
 
   const set = (field: BriefField, value: string) => {
     setValues((v) => ({ ...v, [field]: value }));
@@ -176,8 +182,14 @@ export function useBrief({
     setSending(true);
     setFormError('');
     try {
+      // A fast return to a saved draft can still hit the anti-spam time limit.
+      if (extraBody.quickRequest) {
+        const wait = 4100 - (Date.now() - startedAt.current);
+        if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+      }
       const response = await fetch('/api/lead', {
         method: 'POST',
+        signal: AbortSignal.timeout(25000),
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
           ...values,
@@ -193,7 +205,7 @@ export function useBrief({
         issues?: Record<string, string>;
       };
 
-      if (!response.ok) {
+      if (!response.ok || (extraBody.quickRequest && (response.status !== 201 || !payload.ref))) {
         // A server complaint belongs on the screen and the field that caused it.
         const first = payload.issues ? Object.keys(payload.issues)[0] : undefined;
         if (first && first in briefStepOf && payload.issues) {
@@ -219,5 +231,5 @@ export function useBrief({
 
   const dirty = Object.values(values).some(Boolean);
 
-  return { step, last, values, types, set, prefill, errors, formError, sending, advance, back, dirty };
+  return { loaded, step, last, values, types, set, prefill, errors, formError, sending, advance, back, dirty };
 }

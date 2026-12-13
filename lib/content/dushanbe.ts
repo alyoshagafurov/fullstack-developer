@@ -191,7 +191,7 @@ function faqRu(figures: Figures, t: Dictionary): Faq[] {
     {
       q: 'Сколько времени займёт создание сайта?',
       a: [
-        'Первый набросок — через 1–3 дня после разговора.',
+        'Первый набросок — через 2–3 дня после разговора.',
         times && `Сроки работы: ${lowerFirst(times, 'ru')}.`,
         'Точный срок называю вместе со стоимостью, когда разберём задачу.',
       ]
@@ -334,7 +334,7 @@ function faqEn(figures: Figures, t: Dictionary): Faq[] {
     {
       q: 'How long does it take to build a website?',
       a: [
-        'The first draft is ready 1–3 days after we talk.',
+        'The first draft is ready 2–3 days after we talk.',
         times && `The work itself: ${lowerFirst(times, 'en')}.`,
         'I give you the exact timeline together with the price, once we’ve worked through the task.',
       ]

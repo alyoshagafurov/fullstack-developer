@@ -293,7 +293,7 @@ body:has([data-mini='admin']) {
 [data-mini='welcome'],
 [data-mini='client'] {
   color-scheme: dark;
-  font-family: var(--font-inter);
+  font-family: -apple-system, BlinkMacSystemFont, var(--font-inter), sans-serif;
 }
 
 html:has([data-mini]) {
@@ -420,9 +420,9 @@ html:has([data-mini]) {
   --color-seam: rgb(0 0 0 / 0.08);
   --color-seam-2: rgb(0 0 0 / 0.16);
 
-  --font-display: var(--font-inter-tight), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-text: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-hand: var(--font-inter-tight), ui-sans-serif, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, var(--font-inter), system-ui, sans-serif;
+  --font-text: -apple-system, BlinkMacSystemFont, var(--font-inter), system-ui, sans-serif;
+  --font-hand: -apple-system, BlinkMacSystemFont, var(--font-inter), system-ui, sans-serif;
 
   --ease-gallery: cubic-bezier(0.16, 1, 0.3, 1);
 }

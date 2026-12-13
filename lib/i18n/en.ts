@@ -320,14 +320,14 @@ export const en = {
     screens: 'Live client sites: ArusDomod on a laptop, mimi on a phone',
     specsLabel: 'At a glance',
     specs: [
-      { value: '1–3', label: 'days to a first draft' },
+      { value: '2–3', label: 'days to a first draft' },
       { value: PROJECTS, label: 'projects' },
       { value: '3', label: 'languages: RU · EN · TJ' },
       // its own words: "50% / you pay only if…" would not read as English
       { value: '50%', label: 'paid only if you like the draft' },
     ],
     stepsTitle: 'How I work — 3 steps, no risk.',
-    steps: ['You tell me what you need', 'In 1–3 days I show you a draft', 'You pay 50% only if you like it'],
+    steps: ['You tell me what you need', 'In 2–3 days I show you a draft', 'You pay 50% only if you like it'],
     workTitle: 'Case studies.',
     workSub: 'Real projects, running right now: what there was before, and what there is now.',
     /** While no project on the home has its «before → after» yet: the line promises only what the page shows. */
@@ -470,7 +470,7 @@ export const en = {
     personNote:
       `Idea, design, code, server and launch. Nothing is handed to “another guy”. ${PROJECTS} projects for clients in Tajikistan and abroad, 3–4 years in the work.`,
     personMore: 'More about me',
-    draftTitle: ['First draft', 'in 1–3 days'],
+    draftTitle: ['First draft', 'in 2–3 days'],
     draftScript: 'then we decide',
     draftNote:
       'You pay 50% only if you like the draft, the rest when everything is done. Three rounds of changes in the month after launch are included.',

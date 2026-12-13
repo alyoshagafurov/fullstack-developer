@@ -18,14 +18,14 @@ export const PROJECTS = '60+';
 /** The main advantage, put first everywhere: a draft fast, and no payment unless it is liked. */
 export const PROMISE = {
   /** The whole promise in one line. */
-  full: 'Первый набросок за 1–3 дня, оплата 50% — только если нравится.',
+  full: 'Первый набросок за 2–3 дня, оплата 50% — только если нравится.',
   /** Under the main button. */
-  draft: 'Первый набросок за 1–3 дня',
+  draft: 'Первый набросок за 2–3 дня',
   /** The payment half, on its own. */
   payment: 'Оплата — только если нравится',
   en: {
-    full: 'A first draft in 1–3 days, and you pay 50% only if you like it.',
-    draft: 'First draft in 1–3 days',
+    full: 'A first draft in 2–3 days, and you pay 50% only if you like it.',
+    draft: 'First draft in 2–3 days',
     payment: 'You pay only if you like it',
   },
 } as const;

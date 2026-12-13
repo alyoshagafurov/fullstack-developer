@@ -96,6 +96,29 @@ export async function POST(request: Request) {
     );
   }
 
+  // Preview has no database or Telegram credentials. Only forward the validated
+  // public quick form to this project's live endpoint, never cookies or initData.
+  if (
+    process.env.VERCEL_ENV === 'preview' &&
+    (body as { quickRequest?: unknown }).quickRequest === true &&
+    !telegram
+  ) {
+    try {
+      const response = await fetch('https://aly.lat/api/lead', {
+        method: 'POST',
+        redirect: 'error',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+        signal: AbortSignal.timeout(20000),
+      });
+      if (response.status === 201) {
+        const { ref } = await response.json();
+        if (typeof ref === 'string') return NextResponse.json({ ref }, { status: 201 });
+      }
+      if (response.status === 429) return NextResponse.json({ error: 'Слишком много заявок' }, { status: 429 });
+    } catch {}
+    return NextResponse.json({ error: 'Не удалось подтвердить отправку' }, { status: 502 });
+  }
   try {
     // Only an email address can be counted against; other contacts rely on the IP limit above.
     if (data.contactMethod === 'Email' && !(await withinEmailQuota(data.contact.trim().toLowerCase()))) {

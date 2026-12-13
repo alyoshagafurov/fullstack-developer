@@ -141,7 +141,7 @@ const ru = {
     termAnswer: (term: string | null) =>
       [
         term && `${term}.`,
-        'Первый набросок — через 1–3 дня после разговора.',
+        'Первый набросок — через 2–3 дня после разговора.',
         'Точный срок называю вместе со стоимостью, когда разберём задачу.',
       ]
         .filter(Boolean)
@@ -175,7 +175,7 @@ const en: ServicePageCopy = {
     termAnswer: (term: string | null) =>
       [
         term && `${term}.`,
-        'The first draft is ready 1–3 days after we talk.',
+        'The first draft is ready 2–3 days after we talk.',
         'I give you the exact timeline together with the price, once we’ve worked through the task.',
       ]
         .filter(Boolean)

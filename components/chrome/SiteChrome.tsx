@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import type { Locale } from '@/lib/i18n';
+import { stripLocale, type Locale } from '@/lib/i18n';
 import { Header, type HeaderCopy } from '@/components/chrome/Header';
 import { StickyCta } from '@/components/chrome/StickyCta';
 
@@ -15,6 +15,7 @@ export function SiteChrome({ lang, copy, whatsappHref }: { lang: Locale; copy: H
     setOpen(false);
   }, [pathname]);
 
+  if (stripLocale(pathname) === "/") return null;
   return (
     <>
       <Header lang={lang} copy={copy} open={open} setOpen={setOpen} whatsappHref={whatsappHref} />

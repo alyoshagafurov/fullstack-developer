@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Inter_Tight } from 'next/font/google';
+import { Inter } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
 import '../../globals.css';
 import { SiteChrome } from '@/components/chrome/SiteChrome';
@@ -28,11 +28,6 @@ import { cachedPriceList, startingPrice } from '@/lib/seo/services';
 
 export const dynamicParams = false;
 
-/*
- * Two faces, as Apple and Porsche do it: Inter Tight, tight and heavy, for
- * headlines; Inter for everything read. Both carry Cyrillic.
- */
-const interTight = Inter_Tight({ subsets: ['latin', 'cyrillic'], variable: '--font-inter-tight', display: 'swap' });
 const inter = Inter({ subsets: ['latin', 'cyrillic'], variable: '--font-inter', display: 'swap' });
 
 export function generateStaticParams() {
@@ -89,7 +84,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   const structuredData = siteGraph({ t, priceRange: startingPrice(lang, t, await cachedPriceList(lang)) });
 
   return (
-    <html lang={lang} className={`${inter.variable} ${interTight.variable}`}>
+    <html lang={lang} className={inter.variable}>
       <body className="museum">
         <a
           href="#main"
