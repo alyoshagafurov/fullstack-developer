@@ -77,17 +77,3 @@ export function visibleText(text: string | null | undefined): string | null {
   return isPlaceholder(text) && !SHOW_PLACEHOLDERS ? null : text;
 }
 
-/*
- * Voice reviews on the home page. Put the client's file in public/reviews/
- * (.m4a or .mp3) and add a line here: { name: 'Имя', company: 'компания', src: '/reviews/name.m4a' }.
- * Only with the client's consent. Empty: the page shows no voice cards.
- */
-export type VoiceReview = { name: string; company: string | null; src: string };
-export const VOICE_REVIEWS: VoiceReview[] = [];
-
-/*
- * A screen recording of a project for the laptop on the first screen
- * (muted, looping): put an .mp4 in public/showreel/ and write its path here.
- * Null: the laptop shows a still screenshot of AutoShine.
- */
-export const HERO_VIDEO: string | null = null;

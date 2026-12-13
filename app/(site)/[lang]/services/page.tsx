@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { HallHead } from '@/components/museum/HallHead';
 import { Closing } from '@/components/site/Closing';
+import { ServiceGrid } from '@/components/services/ServiceGrid';
 import { ArrowIcon } from '@/components/museum/Icons';
 import { SERVICE_HALLS, SERVICE_TYPE, startHref } from '@/components/museum/links';
 import { priceFormatter } from '@/lib/price-display';
@@ -19,6 +20,26 @@ import { cachedPriceList, startingPrice } from '@/lib/seo/services';
  * corner and the neighbouring services as a quiet line of links underneath.
  */
 export const revalidate = 300;
+
+/* The four directions, each with one line of what it does for the client. */
+const CARDS: Record<string, { ru: { title: string; line: string }; en: { title: string; line: string } }> = {
+  sites: {
+    ru: { title: 'Сайт', line: 'Чтобы вас находили и вам доверяли.' },
+    en: { title: 'Website', line: 'So people find you and trust you.' },
+  },
+  ecommerce: {
+    ru: { title: 'Интернет-магазин', line: 'Чтобы покупали без переписки.' },
+    en: { title: 'Online store', line: 'So people buy without endless messages.' },
+  },
+  'telegram-bots': {
+    ru: { title: 'Telegram-бот и Mini App', line: 'Чтобы отвечал вместо вас 24/7.' },
+    en: { title: 'Telegram bot and Mini App', line: 'So it answers for you 24/7.' },
+  },
+  'web-apps': {
+    ru: { title: 'Приложения и CRM', line: 'Чтобы видеть заказы, деньги и сотрудников в одном месте.' },
+    en: { title: 'Apps and CRM', line: 'To see orders, money and staff in one place.' },
+  },
+};
 
 export async function generateMetadata(): Promise<Metadata> {
   const { lang, t } = await getDictionary();
@@ -55,6 +76,19 @@ export default async function ServicesPage() {
         )}
       />
       <HallHead title={t.services.title} script={t.home.directionsTitle} note={t.about.difference} />
+      <ServiceGrid
+        lang={lang}
+        cards={[
+          { slug: 'sites', image: '/cases/top/mimi-desktop.webp', ...CARDS.sites },
+          { slug: 'telegram-bots', image: undefined, ...CARDS['telegram-bots'] },
+          { slug: 'web-apps', image: undefined, ...CARDS['web-apps'] },
+          { slug: 'ecommerce', image: '/cases/top/autoshine-desktop.webp', ...CARDS.ecommerce },
+        ].map(({ slug, image, ru, en }) => {
+          const row = bySlug.get(slug);
+          const shown = row ? price(row.price) : null;
+          return { slug, image, ...(lang === 'ru' ? ru : en), price: shown };
+        })}
+      />
 
       {SERVICE_HALLS.map((hall, index) => {
         const lead = bySlug.get(hall.lead);

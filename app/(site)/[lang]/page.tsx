@@ -1,10 +1,10 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import type { Metadata } from 'next';
 import { getDictionary } from '@/lib/i18n/server';
-
 import { getPublishedCases, getTestimonials } from '@/lib/cases';
 import { pageMetadata } from '@/lib/seo/metadata';
-import { HERO_VIDEO, SHOW_PLACEHOLDERS, VOICE_REVIEWS } from '@/lib/content/placeholders';
-import { Studio } from '@/components/home/Studio';
+import { Studio, type Work } from '@/components/home/Studio';
 import './studio.css';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -20,23 +20,51 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 export const revalidate = 300;
 
+/*
+ * The projects on the home page, in this order: real clients first, the
+ * concept last. `id` names the files: the screenshots in public/cases/top/
+ * and, once the owner adds them, the covers in public/covers/:
+ *
+ *   public/covers/<id>-desktop.webp   2880 × 1620 (16:9), wide screens
+ *   public/covers/<id>-mobile.webp    1080 × 1350 (4:5), phones
+ *
+ * A project with covers shows them; one without gets a laptop and a phone
+ * with its screenshots on its own calm colour.
+ */
+const WORKS = [
+  { id: 'autoshine', caseSlug: 'autoshine-store', site: 'https://autoshine-production.up.railway.app', color: '#c9d3df' },
+  { id: 'arusdomod', caseSlug: 'arusdomod-shop', site: 'https://arusdomod.shop', color: '#a9c4b8' },
+  { id: 'mimi', caseSlug: null, site: 'https://www.mimitj.agency', color: '#cbc4e4' },
+  { id: 'forma', caseSlug: null, site: 'https://forma-showroom-nu.vercel.app/', color: '#bcc1a6', concept: true },
+] as const;
+
+const cover = (id: string, size: 'desktop' | 'mobile') =>
+  existsSync(join(process.cwd(), 'public/covers', `${id}-${size}.webp`)) ? `/covers/${id}-${size}.webp` : null;
+
 export default async function HomePage() {
-  const [{ lang, t }, works, reviews] = await Promise.all([
-    getDictionary(),
-    getPublishedCases(),
-    getTestimonials(),
-  ]);
+  const [{ lang }, cases, reviews] = await Promise.all([getDictionary(), getPublishedCases(), getTestimonials()]);
+
+  const works: Work[] = WORKS.map((w) => {
+    const published = w.caseSlug ? cases.find((c) => c.slug === w.caseSlug) : undefined;
+    return {
+      id: w.id,
+      color: w.color,
+      concept: 'concept' in w,
+      year: published?.year || null,
+      // a case page when there is one, otherwise the live site in a new tab
+      href: published ? `/work/${published.slug}` : w.site,
+      external: !published,
+      cover: { desktop: cover(w.id, 'desktop'), mobile: cover(w.id, 'mobile') },
+    };
+  }).filter((w) => w.href);
+
   return (
     <Studio
       locale={lang}
-      briefCopy={t.brief}
-      voices={VOICE_REVIEWS}
-      heroVideo={HERO_VIDEO}
-      showTodo={SHOW_PLACEHOLDERS}
-      cases={works.map(({ slug, title, liveUrl }) => ({ slug, title, liveUrl }))}
+      works={works}
       reviews={reviews
-        .filter((r) => r.text.length < 320)
-        .slice(0, 5)
+        .filter((r) => r.text.length <= 180)
+        .slice(0, 3)
         .map(({ name, company, text }) => ({
           name,
           // the domain is misspelt in the admin; fix it there too and this line can go
