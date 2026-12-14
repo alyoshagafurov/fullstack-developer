@@ -323,6 +323,13 @@ export function Studio({ locale, fonts, works, reviews, brief }: Props) {
     [label, setLabel] = useState<string | null>(null),
     [narrow, setNarrow] = useState(false);
   const reduced = !!useReducedMotion();
+  const ask = useRef<HTMLDialogElement>(null);
+  const [asking, setAsking] = useState(false);
+  function openAsk() {
+    setMenu(false);
+    setAsking(true);
+    ask.current?.showModal();
+  }
   const cx = useSpring(0, { stiffness: 500, damping: 40, mass: 0.4 }),
     cy = useSpring(0, { stiffness: 500, damping: 40, mass: 0.4 });
   const { scrollY } = useScroll();
@@ -351,8 +358,8 @@ export function Studio({ locale, fonts, works, reviews, brief }: Props) {
     };
   }, []);
 
-  // every «Discuss» on the home page leads to the form at the bottom
-  const start = '#brief';
+  // the form's own page, for anyone without JavaScript; with it, the questions open over the page
+  const start = localePath(locale, '/start') + (lang === 'tg' ? '?ui=tg' : '');
   const discuss = t('Обсудить проект', 'Discuss your project', 'Лоиҳаро муҳокима кунем');
   const nav = [
     ['#work', t('Работы', 'Work', 'Корҳо')],
@@ -478,8 +485,14 @@ export function Studio({ locale, fonts, works, reviews, brief }: Props) {
       className={'aly26 ' + fonts}
       lang={lang}
       id="top"
-      onClick={() => {
+      onClick={(e) => {
         if (languages) setLanguages(false);
+        // every «Discuss your project» opens the questions over the page
+        const link = (e.target as HTMLElement).closest('a');
+        if (link && link.getAttribute('href') === start && !e.metaKey && !e.ctrlKey) {
+          e.preventDefault();
+          openAsk();
+        }
       }}
     >
       <header className={'s-nav' + (stuck || menu ? ' solid' : '')}>
@@ -676,10 +689,10 @@ export function Studio({ locale, fonts, works, reviews, brief }: Props) {
           <div className="s-wrap a-grid">
             <motion.figure className="a-big" {...rise}>
               <img
-                src="/me/laptop.webp"
-                alt={t('Алишер за работой в кафе', 'Alisher working in a café', 'Алишер ҳангоми кор дар қаҳвахона')}
-                width={1125}
-                height={2000}
+                src="/me/blue-street.webp"
+                alt={t('Алишер с ноутбуком в кафе на улице', 'Alisher with his laptop at a street café', 'Алишер бо ноутбук дар қаҳвахонаи кӯча')}
+                width={1400}
+                height={2489}
                 loading="lazy"
               />
             </motion.figure>
@@ -727,21 +740,19 @@ export function Studio({ locale, fonts, works, reviews, brief }: Props) {
         </section>
 
         <section id="contact" className="z-sec" aria-labelledby="contact-title">
-          <div className="s-wrap z-grid">
-            <div className="z-side">
-              <h2 id="contact-title" className="z-title">
-                <span>{t('Есть', 'Got a', 'Лоиҳа')}</span>
-                <span>{t('проект?', 'project?', 'доред?')}</span>
-              </h2>
-              <p className="z-lead">
-                {t(
-                  'Пять коротких вопросов — и я отвечу в течение дня. Черновик за 2–3 дня, бесплатно.',
-                  'Five short questions, and I reply within a day. A free draft in 2–3 days.',
-                  'Панҷ саволи кӯтоҳ — ва ман дар давоми рӯз ҷавоб медиҳам. Тарҳ дар 2–3 рӯз, ройгон.',
-                )}
-              </p>
+          <div className="s-wrap">
+            <h2 id="contact-title" className="z-title">
+              <span>{t('Есть', 'Got a', 'Лоиҳа')}</span>
+              <span>{t('проект?', 'project?', 'доред?')}</span>
+            </h2>
+            <div className="z-foot">
+              <a className="z-cta" href={start}>
+                <span>{discuss}</span>
+                <i>
+                  <Arrow />
+                </i>
+              </a>
               <div className="z-links">
-                <span>{t('Или напишите сразу', 'Or write straight away', 'Ё фавран нависед')}</span>
                 {links.map(([name, href]) => (
                   <a key={name} href={href} target="_blank" rel="noreferrer">
                     {name}
@@ -750,12 +761,28 @@ export function Studio({ locale, fonts, works, reviews, brief }: Props) {
                 ))}
               </div>
             </div>
-            <div id="brief" className="z-form" data-tone="blue">
-              <BriefForm key={lang} lang={locale} copy={lang === 'tg' ? brief.tg : brief.main} />
-            </div>
           </div>
         </section>
       </main>
+
+      <dialog
+        ref={ask}
+        className="b-dialog"
+        aria-label={discuss}
+        onClose={() => setAsking(false)}
+        onClick={(e) => {
+          if (e.target === ask.current) ask.current?.close();
+        }}
+      >
+        <div className="b-sheet" data-tone="blue">
+          <button type="button" className="b-close" onClick={() => ask.current?.close()} aria-label={t('Закрыть', 'Close', 'Пӯшидан')}>
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden>
+              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
+          </button>
+          {asking && <BriefForm key={lang} lang={locale} compact copy={lang === 'tg' ? brief.tg : brief.main} onDone={() => ask.current?.close()} />}
+        </div>
+      </dialog>
 
       <footer className="s-wrap s-foot">
         <span>© 2026 aly</span>

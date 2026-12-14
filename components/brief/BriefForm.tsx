@@ -140,9 +140,15 @@ export function BriefForm({
   lang,
   copy,
   initialType,
+  compact = false,
+  onDone,
 }: {
   lang: Locale;
   copy: BriefCopy;
+  /** Just the questions and the answers: no hints, notes or second text field. */
+  compact?: boolean;
+  /** Called once the request is sent, before moving to the thanks page. */
+  onDone?: () => void;
   /** A project type chosen before the form opened, e.g. a direction on the home page. */
   initialType?: string;
 }) {
@@ -159,7 +165,10 @@ export function BriefForm({
     // v3: the screens changed order on 2026-11-24; a draft saved in the old order is dropped.
     draftKey: 'aly-brief-v3',
     initial: initialType ? { projectType: initialType } : undefined,
-    onSent: () => router.push(localePath(lang, '/start/thanks')),
+    onSent: () => {
+      onDone?.();
+      router.push(localePath(lang, '/start/thanks'));
+    },
   });
   const { step, last, values, set, errors } = brief;
 
@@ -205,7 +214,7 @@ export function BriefForm({
       <Progress at={step} of={BRIEF_SCREENS} word={copy.of} />
 
       {/* the work speaks first: one quiet line before the question — left out on the live site until the project is named */}
-      {lastProject && (
+      {lastProject && !compact && (
         <p className="mx-auto mt-8 inline-flex max-w-full items-center gap-2 self-center rounded-full border border-seam px-3.5 py-1.5 text-[0.8125rem] leading-5 text-bone-2">
           <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-bone-3" />
           <span className="truncate">
@@ -216,7 +225,7 @@ export function BriefForm({
 
       <div key={step} className="review-step mt-8 w-full text-center md:mt-10">
         <h2 className={kit.question}>{heading.question}</h2>
-        <p className={`${kit.hint} mx-auto max-w-xl`}>{heading.hint}</p>
+        {!compact && <p className={`${kit.hint} mx-auto max-w-xl`}>{heading.hint}</p>}
 
         <div className="mt-9 w-full text-left">
           {step === 0 && (
@@ -258,7 +267,7 @@ export function BriefForm({
                 <Problem text={errors.details} />
               </div>
 
-              <div>
+              {!compact && <div>
                 <label htmlFor="brief-questions" className={kit.label}>
                   {copy.fields.questions.label}
                   <span className={optional}>{copy.optional}</span>
@@ -272,7 +281,7 @@ export function BriefForm({
                   className={`${field} resize-y`}
                 />
                 <Problem text={errors.questions} />
-              </div>
+              </div>}
             </div>
           )}
 
@@ -399,7 +408,7 @@ export function BriefForm({
       )}
 
       {/* The promise, once more, where they decide to send. */}
-      {last && (
+      {last && !compact && (
         <p className="mx-auto mt-10 max-w-md text-center text-[0.9375rem] leading-snug text-bone-2">{copy.promise}</p>
       )}
 
@@ -415,7 +424,7 @@ export function BriefForm({
         )}
       </div>
 
-      {last && <p className={`${fine} mx-auto mt-6 max-w-md text-center`}>{copy.note}</p>}
+      {last && !compact && <p className={`${fine} mx-auto mt-6 max-w-md text-center`}>{copy.note}</p>}
     </form>
   );
 }
