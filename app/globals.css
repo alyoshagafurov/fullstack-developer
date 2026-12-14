@@ -880,3 +880,11 @@ html:has(body.museum main > section[data-tone='garnet']:only-child) {
     animation: none;
   }
 }
+
+/* the tick on the thanks page */
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-20deg);
+  }
+}
