@@ -73,15 +73,14 @@ export default async function HomePage() {
       locale={lang}
       fonts={display.variable}
       works={works}
-      reviews={reviews
-        .filter((r) => r.text.length <= 180)
-        .slice(0, 3)
-        .map(({ name, company, text }) => ({
-          name,
-          // the domain is misspelt in the admin; fix it there too and this line can go
-          company: company?.replace('rentacatop.tj', 'rentacartop.tj') ?? null,
-          text,
-        }))}
+      reviews={reviews.slice(0, 12).map(({ name, company, text, rating, gender }) => ({
+        name,
+        // the domain is misspelt in the admin; fix it there too and this line can go
+        company: company?.replace('rentacatop.tj', 'rentacartop.tj') ?? null,
+        text,
+        rating,
+        gender,
+      }))}
     />
   );
 }

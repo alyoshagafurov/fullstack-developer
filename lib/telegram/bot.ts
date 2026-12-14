@@ -22,6 +22,7 @@ import {
 } from '@/lib/telegram/api';
 import { createLead } from '@/lib/telegram/leads';
 import { briefReceipt, notifyNewLead } from '@/lib/telegram/notify';
+import { reviewCallback } from '@/lib/telegram/reviews';
 import {
   type BriefStep,
   briefSteps,
@@ -135,6 +136,9 @@ function clientKeyboard(): InlineKeyboard {
     .row()
     .url(clientButtons.work, `${site.url}/ru/work`)
     .url(clientButtons.prices, `${site.url}/ru/prices`)
+    .row()
+    // The same published reviews as the site's carousel, one at a time.
+    .text(clientButtons.reviews, 'rv:list')
     .row()
     .url(clientButtons.dm, `https://t.me/${site.contact.telegram}`);
 }
@@ -588,6 +592,8 @@ function register(bot: Bot): void {
   bot.on('callback_query:data', async (ctx) => {
     if (!ctx.chat) return;
 
+    // Reviews first: the owner's publish/reject buttons and a visitor's arrows.
+    if (await reviewCallback(ctx, ctx.callbackQuery.data)) return;
     if (await visitorCallback(ctx, String(ctx.chat.id), ctx.callbackQuery.data)) return;
 
     // A visitor pressing an owner's button, or a button left over from before

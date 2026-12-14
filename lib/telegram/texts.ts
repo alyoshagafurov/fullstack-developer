@@ -100,6 +100,7 @@ export const clientButtons = {
   dm: 'Написать Алишеру',
   status: 'Статус проекта',
   review: 'Оставить отзыв',
+  reviews: 'Отзывы клиентов',
   prices: 'Все цены',
 } as const;
 

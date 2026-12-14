@@ -5,6 +5,7 @@ import {
   animate,
   useAnimationFrame,
   useInView,
+  useMotionValueEvent,
   useMotionValue,
   useReducedMotion,
   useScroll,
@@ -15,6 +16,7 @@ import {
   type MotionValue,
 } from 'motion/react';
 import { Logo } from '@/components/ui/Logo';
+import { Voices, type Voice } from '@/components/home/Voices';
 import { site, PROJECTS } from '@/lib/content/site';
 import { localePath, type Locale } from '@/lib/i18n';
 
@@ -195,20 +197,121 @@ function Ribbon({ items, speed, tone, flow }: { items: string[]; speed: number; 
   );
 }
 
-/** One project card. It sticks, and sinks back a little when the next one slides over it. */
-function Card({ children, last }: { children: ReactNode; last: boolean }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
-  const scale = useTransform(scrollYProgress, [0, 1], [1, 0.9]);
-  const shade = useTransform(scrollYProgress, [0, 1], [0, 0.55]);
+/**
+ * The works, side by side.
+ *
+ * On a wide screen with motion allowed, the section is as tall as the row is
+ * wide and its inside stays on screen, so scrolling down slides the row left.
+ * On a phone, or with reduced motion, it is a plain row to swipe, snapping
+ * card by card. Either way the counter, the bar and the two arrows say where
+ * you are and move you one card at a time.
+ */
+function Rail({
+  count,
+  pinned,
+  head,
+  children,
+  t,
+  onPointerMove,
+}: {
+  count: number;
+  pinned: boolean;
+  head: ReactNode;
+  children: ReactNode;
+  t: (r: string, e: string, g: string) => string;
+  onPointerMove: (e: React.PointerEvent) => void;
+}) {
+  const section = useRef<HTMLElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const [travel, setTravel] = useState(0);
+  const [at, setAt] = useState(0);
+  const { scrollYProgress } = useScroll({ target: section, offset: ['start start', 'end end'] });
+  const x = useTransform(scrollYProgress, (p) => -p * travel);
+  const bar = useTransform(scrollYProgress, (p) => p);
+  const [free, setFree] = useState(0);
+
+  useIsoLayout(() => {
+    const el = track.current;
+    if (!el) return;
+    const measure = () => setTravel(Math.max(0, el.scrollWidth - el.clientWidth));
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [pinned]);
+
+  useMotionValueEvent(scrollYProgress, 'change', (p) => {
+    if (pinned) setAt(Math.round(p * (count - 1)));
+  });
+
+  function go(step: number) {
+    const next = Math.min(count - 1, Math.max(0, at + step));
+    if (pinned) {
+      const el = section.current;
+      if (!el) return;
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo({ top: top + (next / (count - 1)) * (el.offsetHeight - window.innerHeight), behavior: 'smooth' });
+    } else {
+      const el = track.current;
+      const card = el?.children[next] as HTMLElement | undefined;
+      if (el && card) {
+        const shift = card.getBoundingClientRect().left - el.getBoundingClientRect().left - parseFloat(getComputedStyle(el).paddingLeft);
+        el.scrollBy({ left: shift, behavior: 'smooth' });
+      }
+    }
+    setAt(next);
+  }
+
   return (
-    <div ref={ref} className="c-slot">
-      <motion.div className="c-stick" style={reduced || last ? undefined : { scale }}>
-        {children}
-        {!reduced && !last && <motion.span className="c-shade" style={{ opacity: shade }} aria-hidden />}
-      </motion.div>
-    </div>
+    <section
+      id="work"
+      ref={section}
+      className={'h-sec' + (pinned ? ' pinned' : ' free')}
+      aria-label={t('Работы', 'Work', 'Корҳо')}
+      style={pinned && travel ? { height: `calc(100svh + ${travel}px)` } : undefined}
+      onPointerMove={onPointerMove}
+    >
+      <div className="h-pin">
+        <div className="s-wrap h-head">
+          {head}
+          <div className="h-nav">
+            <span className="h-count">
+              <b>{String(at + 1).padStart(2, '0')}</b> / {String(count).padStart(2, '0')}
+            </span>
+            <button type="button" onClick={() => go(-1)} disabled={at === 0} aria-label={t('Назад', 'Previous', 'Пеш')}>
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden style={{ transform: 'scaleX(-1)' }}>
+                <path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+            <button type="button" onClick={() => go(1)} disabled={at === count - 1} aria-label={t('Дальше', 'Next', 'Баъдӣ')}>
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden>
+                <path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <motion.div
+          ref={track}
+          className="h-track"
+          style={pinned ? { x } : undefined}
+          onScroll={
+            pinned
+              ? undefined
+              : (e) => {
+                  const el = e.currentTarget;
+                  const p = el.scrollLeft / Math.max(1, el.scrollWidth - el.clientWidth);
+                  setFree(p);
+                  setAt(Math.round(p * (count - 1)));
+                }
+          }
+        >
+          {children}
+        </motion.div>
+        <div className="s-wrap h-bar" aria-hidden>
+          <motion.i style={{ scaleX: pinned ? bar : free }} />
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -239,7 +342,7 @@ type Props = {
   locale: Locale;
   fonts: string;
   works: Work[];
-  reviews: { name: string; company: string | null; text: string }[];
+  reviews: Voice[];
 };
 /** A number that counts up once it scrolls into view; the final value is in the HTML from the start. */
 function Count({ to, still }: { to: number; still: boolean }) {
@@ -548,79 +651,79 @@ export function Studio({ locale, fonts, works, reviews }: Props) {
           <p className="sr-only">{facts.join('. ')}</p>
         </div>
 
-        <section
-          id="work"
-          className="c-section"
-          aria-label={t('Работы', 'Work', 'Корҳо')}
+        <Rail
+          count={works.length + 1}
+          pinned={!narrow && !reduced}
+          t={t}
           onPointerMove={(e) => {
             cx.set(e.clientX);
             cy.set(e.clientY);
           }}
-        >
-          <motion.div className="s-wrap c-head" {...rise}>
+          head={
             <h2>
               {t('Работы', 'Work', 'Корҳо')}
               <sup>{works.length}</sup>
             </h2>
-            <p>
-              {t(
-                'Проекты для клиентов в Душанбе и за рубежом.',
-                'Projects for clients in Dushanbe and abroad.',
-                'Лоиҳаҳо барои мизоҷон дар Душанбе ва хориҷа.',
-              )}
-            </p>
-          </motion.div>
-          <div className="s-wrap c-stack">
-            {works.map((w, i) => {
-              const [title, kind] = kinds[w.id];
-              const href = w.href && !w.external ? localePath(locale, w.href) : (w.href ?? undefined);
-              const cursor = w.external ? t('Открыть сайт', 'Open site', 'Кушодан') : t('Смотреть', 'View', 'Дидан');
-              return (
-                <Card key={w.id} last={i === works.length - 1}>
-                  <a
-                    href={href}
-                    {...(w.external ? { target: '_blank', rel: 'noreferrer' } : {})}
-                    className="c-card"
-                    onPointerEnter={(e) => {
-                      cx.jump(e.clientX);
-                      cy.jump(e.clientY);
-                      setLabel(cursor);
-                    }}
-                    onPointerLeave={() => setLabel(null)}
-                  >
-                    <div className="c-text">
+          }
+        >
+          {works.map((w, i) => {
+            const [title, kind] = kinds[w.id];
+            const href = w.href && !w.external ? localePath(locale, w.href) : (w.href ?? undefined);
+            const cursor = w.external ? t('Открыть сайт', 'Open site', 'Кушодан') : t('Смотреть', 'View', 'Дидан');
+            return (
+              <article key={w.id} className="h-card">
+                <a
+                  href={href}
+                  {...(w.external ? { target: '_blank', rel: 'noreferrer' } : {})}
+                  className="c-card"
+                  onPointerEnter={(e) => {
+                    cx.jump(e.clientX);
+                    cy.jump(e.clientY);
+                    setLabel(cursor);
+                  }}
+                  onPointerLeave={() => setLabel(null)}
+                >
+                  <div className="c-text">
+                    <div>
+                      <span className="h-num">{String(i + 1).padStart(2, '0')}</span>
                       <h3>{title}</h3>
                       <p>
                         {kind}
-                        {w.concept ? (
-                          <em>{t('концепт', 'concept', 'консепт')}</em>
-                        ) : (
-                          w.year && <span> · {w.year}</span>
-                        )}
+                        {w.concept ? <em>{t('концепт', 'concept', 'консепт')}</em> : w.year && <span> · {w.year}</span>}
                       </p>
-                      <span className="c-go">
-                        {cursor}
-                        <Arrow external={w.external} />
-                      </span>
                     </div>
-                    <div className="c-art">
-                      <Cover work={w} title={title} />
-                    </div>
-                  </a>
-                </Card>
-              );
-            })}
-          </div>
-          <motion.div
-            className="w-cursor"
-            aria-hidden
-            style={{ x: cx, y: cy }}
-            animate={{ scale: label ? 1 : 0, opacity: label ? 1 : 0 }}
-            transition={{ duration: 0.3, ease }}
-          >
-            <span>{label}</span>
-          </motion.div>
-        </section>
+                    <span className="c-go">
+                      {cursor}
+                      <Arrow external={w.external} />
+                    </span>
+                  </div>
+                  <div className="c-art">
+                    <Cover work={w} title={title} />
+                  </div>
+                </a>
+              </article>
+            );
+          })}
+          <article className="h-card h-end">
+            <a href={localePath(locale, '/work')}>
+              <span>{t('Все работы', 'All work', 'Ҳамаи корҳо')}</span>
+              <i>
+                <Arrow />
+              </i>
+              <small>{t('Кейсы, задачи и результаты', 'Cases, tasks and results', 'Лоиҳаҳо, вазифаҳо ва натиҷаҳо')}</small>
+            </a>
+          </article>
+        </Rail>
+        <motion.div
+          className="w-cursor"
+          aria-hidden
+          style={{ x: cx, y: cy }}
+          animate={{ scale: label ? 1 : 0, opacity: label ? 1 : 0 }}
+          transition={{ duration: 0.3, ease }}
+        >
+          <span>{label}</span>
+        </motion.div>
+
 
         <section className="n-sec" aria-label={t('Цифры', 'Numbers', 'Рақамҳо')}>
           <div className="s-wrap n-grid">
@@ -676,26 +779,7 @@ export function Studio({ locale, fonts, works, reviews }: Props) {
           </div>
         </section>
 
-        {reviews.length > 0 && (
-          <section className="v-sec" aria-labelledby="reviews-title">
-            <div className="s-wrap">
-              <motion.h2 id="reviews-title" {...rise}>
-                {t('Отзывы', 'Reviews', 'Андешаҳо')}
-              </motion.h2>
-              <div className="v-grid">
-                {reviews.map((r, i) => (
-                  <motion.figure key={r.name + r.text.slice(0, 16)} {...rise} transition={{ duration: 0.9, ease, delay: i * 0.1 }}>
-                    <blockquote>«{r.text}»</blockquote>
-                    <figcaption>
-                      <b>{r.name}</b>
-                      {r.company && <span>{r.company}</span>}
-                    </figcaption>
-                  </motion.figure>
-                ))}
-              </div>
-            </div>
-          </section>
-        )}
+        <Voices voices={reviews} t={t} />
 
         <section className="s-wrap f-sec" aria-labelledby="faq-title">
           <motion.h2 id="faq-title" {...rise}>

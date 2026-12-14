@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { isPriority } from '@/lib/content/brief';
 import { site } from '@/lib/content/site';
 import { adminIds, botToken, escapeHtml, sendWithRetry } from '@/lib/telegram/api';
+import { moderationKeyboard } from '@/lib/telegram/reviews';
 import {
   confirmation,
   glue,
@@ -154,7 +155,7 @@ export async function notifyNewLead(leadId: string): Promise<void> {
   }
 }
 
-/** A review left through the site is waiting. The owner decides in the admin. */
+/** A review left through the site is waiting. The owner decides with the buttons under it. */
 export async function notifyNewReview(id: string): Promise<void> {
   if (!botToken()) return;
   const admins = adminIds();
@@ -174,8 +175,8 @@ export async function notifyNewReview(id: string): Promise<void> {
       '',
       escapeHtml(excerpt),
     ].join('\n');
-    // Straight into the panel's Reviews tab, where it is published with one switch.
-    const keyboard = new InlineKeyboard().webApp('Открыть отзыв', `${site.url}/mini/admin?tab=reviews`);
+    // Publish or reject right here; the panel is one row below for anything else.
+    const keyboard = moderationKeyboard(id);
     await Promise.all([...admins].map((chat) => sendWithRetry(chat, text, { reply_markup: keyboard })));
   } catch (error) {
     console.error(`[bot] notifyNewReview failed: ${(error as Error)?.constructor?.name ?? 'Error'}`);
