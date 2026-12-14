@@ -79,7 +79,7 @@ export const site = {
   /** 10.1–10.3 */
   contact: {
     email: 'gafurovalyosha@gmail.com',
-    telegram: 'alishergafurov',
+    telegram: 'alygafurov',
     instagram: 'alygafurov',
     phone: '+992 918 79 32 31',
     phoneHref: '+992918793231',

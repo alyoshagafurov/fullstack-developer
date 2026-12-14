@@ -29,7 +29,7 @@ One person does the whole product — idea, design, code, server and launch — 
 
 - Four directions to lead with: websites and landing pages; online stores; Telegram bots and Mini Apps; web apps and CRM. The full list of fourteen services stays on /prices and /services.
 - Request form (/start, four short steps) posts to /api/lead and notifies the owner in Telegram.
-- WhatsApp: +992 918 79 32 31 (wa.me/992918793231). Telegram: @alishergafurov. Email: gafurovalyosha@gmail.com.
+- WhatsApp: +992 918 79 32 31 (wa.me/992918793231). Telegram: @alygafurov. Email: gafurovalyosha@gmail.com.
 - Prices: somoni on /ru, dollars on the English site (converted, labelled approximate).
 - Do not run `prisma db push`: the database is shared with an older site.
 - Site copy lives in lib/i18n (en.ts, ru.ts) and lib/content; the owner's wording is authoritative.
