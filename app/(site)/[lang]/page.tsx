@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Metadata } from 'next';
+import { Roboto_Condensed } from 'next/font/google';
 import { getDictionary } from '@/lib/i18n/server';
 import { getPublishedCases, getTestimonials } from '@/lib/cases';
 import { pageMetadata } from '@/lib/seo/metadata';
@@ -19,6 +20,15 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 export const revalidate = 300;
+
+// Home page type: one condensed face with a weight axis from hairline to
+// black, so the headline can swell and thin as the cursor moves. It carries
+// every Tajik letter (Ғ Қ Ҳ Ӣ Ӯ Ҷ); Sofia Sans and Alumni Sans lack Ғ Қ Ҳ.
+const display = Roboto_Condensed({
+  subsets: ['latin', 'cyrillic', 'cyrillic-ext'],
+  variable: '--font-hero',
+  display: 'swap',
+});
 
 /*
  * The projects on the home page, in this order: real clients first, the
@@ -61,6 +71,7 @@ export default async function HomePage() {
   return (
     <Studio
       locale={lang}
+      fonts={display.variable}
       works={works}
       reviews={reviews
         .filter((r) => r.text.length <= 180)

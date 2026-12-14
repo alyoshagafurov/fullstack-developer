@@ -1,6 +1,19 @@
 'use client';
-import { useEffect, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  motion,
+  animate,
+  useAnimationFrame,
+  useInView,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+  useVelocity,
+  wrap,
+  type MotionValue,
+} from 'motion/react';
 import { Logo } from '@/components/ui/Logo';
 import { site, PROJECTS } from '@/lib/content/site';
 import { localePath, type Locale } from '@/lib/i18n';
@@ -24,6 +37,8 @@ const links = [
   ['WhatsApp', 'https://wa.me/' + contact.whatsapp],
   ['Instagram', 'https://instagram.com/' + contact.instagram],
 ] as const;
+const ease = [0.22, 1, 0.36, 1] as const;
+const useIsoLayout = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 function Chevron() {
   return (
@@ -32,26 +47,189 @@ function Chevron() {
     </svg>
   );
 }
+function Arrow({ external }: { external?: boolean }) {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+      {external ? <path d="M7 17 17 7M8 7h9v9" /> : <path d="M5 12h14M13 6l6 6-6 6" />}
+    </svg>
+  );
+}
+/** A four-point spark, drawn, for the ribbons. */
+function Spark() {
+  return (
+    <svg className="spark" viewBox="0 0 24 24" aria-hidden>
+      <path d="M12 0c.9 6.6 4.4 10.4 12 12-7.6 1.6-11.1 5.4-12 12-.9-6.6-4.4-10.4-12-12C7.6 10.4 11.1 6.6 12 0Z" />
+    </svg>
+  );
+}
+
+/*
+ * The headline. Every line is set to the full width of the page, the way a
+ * poster is. Words between asterisks are black, the rest hairline; near the
+ * cursor the weights trade places, so the type breathes under the hand.
+ */
+const LIGHT = 220,
+  HEAVY = 860;
+function Poster({ lines, label, still }: { lines: string[]; label: string; still: boolean }) {
+  const box = useRef<HTMLHeadingElement>(null);
+
+  // fit each line to the width, measured with every letter at its heaviest so
+  // no weight change can ever push a line past the edge
+  useIsoLayout(() => {
+    const h = box.current;
+    if (!h) return;
+    const fit = () => {
+      h.classList.add('measure');
+      const rows = [...h.querySelectorAll<HTMLElement>('.p-row')];
+      const width = h.clientWidth;
+      const sizes = rows.map((r) => {
+        r.style.fontSize = '100px';
+        return (width / r.scrollWidth) * 100;
+      });
+      // a short line may not tower over the rest
+      const least = Math.min(...sizes);
+      sizes.forEach((v, i) => (sizes[i] = Math.min(v, least * (width < 700 ? 1.6 : 1.3))));
+      // the lines together may take at most this share of the screen
+      const room = Math.max(window.innerHeight * (width < 700 ? 0.58 : 0.56), 260);
+      const total = sizes.reduce((a, b) => a + b * 0.86, 0);
+      const k = Math.min(1, room / total);
+      rows.forEach((r, i) => (r.style.fontSize = `${Math.floor(sizes[i] * k * 0.995)}px`));
+      h.classList.remove('measure');
+    };
+    fit();
+    document.fonts?.ready.then(fit);
+    const ro = new ResizeObserver(fit);
+    ro.observe(h);
+    return () => ro.disconnect();
+  }, [lines.join('|')]);
+
+  // the weights follow the pointer
+  useEffect(() => {
+    const h = box.current;
+    if (!h || still || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const letters = [...h.querySelectorAll<HTMLElement>('.p-l')];
+    let frame = 0,
+      px = -1e4,
+      py = -1e4;
+    const paint = () => {
+      frame = 0;
+      for (const l of letters) {
+        const r = l.getBoundingClientRect();
+        const d = Math.hypot(r.left + r.width / 2 - px, r.top + r.height / 2 - py);
+        const near = Math.max(0, 1 - d / 260);
+        const base = l.dataset.k ? HEAVY : LIGHT;
+        const w = base + ((l.dataset.k ? LIGHT : HEAVY) - base) * near * near;
+        l.style.fontVariationSettings = `'wght' ${Math.round(w)}`;
+      }
+    };
+    const move = (e: PointerEvent) => {
+      px = e.clientX;
+      py = e.clientY;
+      if (!frame) frame = requestAnimationFrame(paint);
+    };
+    const leave = () => {
+      px = py = -1e4;
+      if (!frame) frame = requestAnimationFrame(paint);
+    };
+    window.addEventListener('pointermove', move, { passive: true });
+    document.addEventListener('pointerleave', leave);
+    return () => {
+      window.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerleave', leave);
+      cancelAnimationFrame(frame);
+    };
+  }, [still, lines.join('|')]);
+
+  let n = 0;
+  return (
+    <h1 ref={box} className="p-title" aria-label={label}>
+      {lines.map((line, i) => (
+        <span key={i} className="p-row" aria-hidden>
+          {line.split(/(\*[^*]+\*)/).map((part, j) => {
+            const key = part.startsWith('*');
+            const text = key ? part.slice(1, -1) : part;
+            return [...text].map((ch, c) => {
+              const d = n++;
+              if (ch === ' ') return <span key={`${j}-${c}`}> </span>;
+              const end = ch === '.' && i === lines.length - 1;
+              return (
+                <span
+                  key={`${j}-${c}`}
+                  className={'p-l' + (end ? ' dot' : '')}
+                  data-k={key ? 1 : undefined}
+                  style={{
+                    fontVariationSettings: `'wght' ${key ? HEAVY : LIGHT}`,
+                    animationDelay: `${0.1 + d * 0.022}s`,
+                  }}
+                >
+                  {ch}
+                </span>
+              );
+            });
+          })}
+        </span>
+      ))}
+    </h1>
+  );
+}
+
+/** Two ribbons that cross: the facts on the accent, the directions on graphite. Both lean into the scroll. */
+function Ribbon({ items, speed, tone, flow }: { items: string[]; speed: number; tone: 'hot' | 'dim'; flow: MotionValue<number> }) {
+  const x = useMotionValue(0);
+  const track = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+  useAnimationFrame((_, delta) => {
+    if (reduced || !track.current) return;
+    const half = track.current.scrollWidth / 2;
+    const move = speed * (delta / 1000) * (1 + Math.min(Math.abs(flow.get()), 5));
+    x.set(wrap(-half, 0, x.get() - move));
+  });
+  const row = items.flatMap((item, i) => [<span key={'t' + i}>{item}</span>, <Spark key={'s' + i} />]);
+  return (
+    <div className={'r-band ' + tone} aria-hidden>
+      <motion.div ref={track} className="r-track" style={{ x }}>
+        <div>{row}</div>
+        <div>{row}</div>
+      </motion.div>
+    </div>
+  );
+}
+
+/** One project card. It sticks, and sinks back a little when the next one slides over it. */
+function Card({ children, last }: { children: ReactNode; last: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
+  const scale = useTransform(scrollYProgress, [0, 1], [1, 0.9]);
+  const shade = useTransform(scrollYProgress, [0, 1], [0, 0.55]);
+  return (
+    <div ref={ref} className="c-slot">
+      <motion.div className="c-stick" style={reduced || last ? undefined : { scale }}>
+        {children}
+        {!reduced && !last && <motion.span className="c-shade" style={{ opacity: shade }} aria-hidden />}
+      </motion.div>
+    </div>
+  );
+}
 
 /** The cover of one project: the owner's own image, or a laptop and a phone with real screens. */
-function Cover({ work, title, first }: { work: Work; title: string; first: boolean }) {
+function Cover({ work, title }: { work: Work; title: string }) {
   const { desktop, mobile } = work.cover;
-  const loading = first ? 'eager' : 'lazy';
   if (desktop || mobile) {
     return (
       <picture>
         {mobile && <source media="(max-width: 760px)" srcSet={mobile} />}
-        <img className="s-cover" src={desktop ?? mobile ?? ''} alt={title} loading={loading} />
+        <img className="c-cover" src={desktop ?? mobile ?? ''} alt={title} loading="lazy" />
       </picture>
     );
   }
   return (
-    <div className="s-devices">
-      <div className="s-laptop">
-        <img src={`/cases/top/${work.id}-desktop.webp`} alt={title} width={1200} height={750} loading={loading} />
+    <div className="c-devices">
+      <div className="c-laptop">
+        <img src={`/cases/top/${work.id}-desktop.webp`} alt={title} width={1200} height={750} loading="lazy" />
       </div>
-      <div className="s-phone">
-        <img src={`/cases/top/${work.id}-phone.webp`} alt="" width={420} height={880} loading={loading} />
+      <div className="c-phone">
+        <img src={`/cases/top/${work.id}-phone.webp`} alt="" width={420} height={880} loading="lazy" />
       </div>
     </div>
   );
@@ -59,16 +237,74 @@ function Cover({ work, title, first }: { work: Work; title: string; first: boole
 
 type Props = {
   locale: Locale;
+  fonts: string;
   works: Work[];
   reviews: { name: string; company: string | null; text: string }[];
 };
-export function Studio({ locale, works, reviews }: Props) {
+/** A number that counts up once it scrolls into view; the final value is in the HTML from the start. */
+function Count({ to, still }: { to: number; still: boolean }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const seen = useInView(ref, { once: true, margin: '0px 0px -15% 0px' });
+  useEffect(() => {
+    const el = ref.current;
+    if (!seen || still || !el) return;
+    const run = animate(0, to, { duration: 1.6, ease, onUpdate: (v) => (el.textContent = String(Math.round(v))) });
+    return () => run.stop();
+  }, [seen, still, to]);
+  return <span ref={ref}>{to}</span>;
+}
+
+type Need = { id: string; name: string; price: string; note: string };
+
+/** «What do you need?»: four big rows; the open one shows its price and the way to the form. */
+function Needs({ items, start, cta }: { items: Need[]; start: string; cta: string }) {
+  const [open, setOpen] = useState(items[0].id);
+  return (
+    <ul className="q-list">
+      {items.map((n) => {
+        const on = open === n.id;
+        return (
+          <li key={n.id} className={on ? 'on' : undefined}>
+            <button
+              type="button"
+              aria-expanded={on}
+              aria-controls={'need-' + n.id}
+              onClick={() => setOpen(n.id)}
+              onPointerEnter={(e) => e.pointerType === 'mouse' && setOpen(n.id)}
+            >
+              <span className="q-name">{n.name}</span>
+              <span className="q-price">{n.price}</span>
+            </button>
+            <div className="q-more" id={'need-' + n.id}>
+              <div>
+                <p>{n.note}</p>
+                <a className="q-cta" href={start} tabIndex={on ? 0 : -1}>
+                  {cta}
+                  <Arrow />
+                </a>
+              </div>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+export function Studio({ locale, fonts, works, reviews }: Props) {
   const [lang, setLang] = useState<Lang>(locale);
   const t = (r: string, e: string, g: string) => (lang === 'ru' ? r : lang === 'tg' ? g : e);
   const [menu, setMenu] = useState(false),
     [languages, setLanguages] = useState(false),
-    [stuck, setStuck] = useState(false);
-  const reduced = useReducedMotion();
+    [stuck, setStuck] = useState(false),
+    [label, setLabel] = useState<string | null>(null),
+    [narrow, setNarrow] = useState(false);
+  const reduced = !!useReducedMotion();
+  const cx = useSpring(0, { stiffness: 500, damping: 40, mass: 0.4 }),
+    cy = useSpring(0, { stiffness: 500, damping: 40, mass: 0.4 });
+  const { scrollY } = useScroll();
+  const flow = useTransform(useSpring(useVelocity(scrollY), { damping: 50, stiffness: 300 }), (v) => v / 600);
+
   useEffect(() => {
     const check = () => setStuck(window.scrollY > 40);
     const key = (e: KeyboardEvent) => {
@@ -78,12 +314,17 @@ export function Studio({ locale, works, reviews }: Props) {
       }
     };
     if (new URLSearchParams(location.search).get('ui') === 'tg') setLang('tg');
+    const phone = matchMedia('(max-width: 700px)');
+    const size = () => setNarrow(phone.matches);
+    size();
+    phone.addEventListener('change', size);
     check();
     window.addEventListener('scroll', check, { passive: true });
     window.addEventListener('keydown', key);
     return () => {
       window.removeEventListener('scroll', check);
       window.removeEventListener('keydown', key);
+      phone.removeEventListener('change', size);
     };
   }, []);
 
@@ -95,12 +336,107 @@ export function Studio({ locale, works, reviews }: Props) {
     ['#about', t('Обо мне', 'About', 'Дар бораи ман')],
     ['#contact', t('Контакты', 'Contact', 'Тамос')],
   ];
+  // three long lines on a wide screen, five short ones on a phone
+  const lines = narrow
+    ? lang === 'ru'
+      ? ['Делаю *сайты*,', '*магазины*', 'и *боты*, которые', '*работают*', 'на вас.']
+      : lang === 'tg'
+        ? ['Месозам', '*сомонаҳо*,', '*мағозаҳо* ва *ботҳо*,', 'ки барои шумо', '*кор* мекунанд.']
+        : ['I build', '*websites*,', '*stores* and *bots*', 'that *work*', 'for you.']
+    : lang === 'ru'
+      ? ['Делаю *сайты*, *магазины*', 'и *боты*, которые', '*работают* на вас.']
+      : lang === 'tg'
+        ? ['Месозам *сомонаҳо*, *мағозаҳо*', 'ва *ботҳо*, ки барои', 'шумо *кор* мекунанд.']
+        : ['I build *websites*, *stores*', 'and *bots* that', '*work* for you.'];
   const kinds: Record<string, [string, string]> = {
     autoshine: ['AutoShine', t('Магазин автокосметики', 'Car care store', 'Мағозаи автокосметика')],
-    arusdomod: ['ArusDomod', t('Свадебный салон', 'Bridal boutique', 'Толори арӯсӣ')],
-    mimi: ['mimi', t('Маркетинговое агентство', 'Marketing agency', 'Агентии маркетинг')],
+    arusdomod: ['ArusDomod', t('Свадебные наряды', 'Bridal wear', 'Либосҳои арӯсӣ')],
+    mimi: ['mimi', t('Сайт маркетингового агентства', 'Marketing agency website', 'Сомонаи агентии маркетинг')],
     forma: ['FORMA', t('Мебельный магазин', 'Furniture store', 'Мағозаи мебел')],
   };
+  const facts = [
+    `${PROJECTS} ${t('проектов', 'projects', 'лоиҳа')}`,
+    t('Душанбе и за рубежом', 'Dushanbe and abroad', 'Душанбе ва хориҷа'),
+    t('3 языка', '3 languages', '3 забон'),
+    t('Черновик за 2–3 дня бесплатно', 'Free draft in 2–3 days', 'Тарҳ дар 2–3 рӯз ройгон'),
+    t('Предоплата 50% — если понравилось', '50% upfront — only if you like it', '50% пешпардохт — агар писанд ояд'),
+  ];
+  const directions = [
+    t('Сайты', 'Websites', 'Сомонаҳо'),
+    t('Интернет-магазины', 'Online stores', 'Мағозаҳои онлайн'),
+    t('Telegram-боты', 'Telegram bots', 'Ботҳои Telegram'),
+    'Mini Apps',
+    t('Приложения и CRM', 'Apps and CRM', 'Барномаҳо ва CRM'),
+  ];
+  const numbers: [ReactNode, string][] = [
+    [<><Count to={parseInt(PROJECTS)} still={reduced} />+</>, t('проектов сделано', 'projects done', 'лоиҳа анҷом шуд')],
+    [<Count to={3} still={reduced} />, t('языка: русский, таджикский, английский', 'languages: Russian, Tajik, English', 'забон: русӣ, тоҷикӣ, англисӣ')],
+    ['2–3', t('дня до бесплатного черновика', 'days to a free draft', 'рӯз то тарҳи ройгон')],
+    [<><Count to={50} still={reduced} />%</>, t('предоплата — только если черновик понравился', 'upfront — only if you like the draft', 'пешпардохт — танҳо агар тарҳ писанд ояд')],
+  ];
+  const draft = t('Черновик за 2–3 дня — бесплатно.', 'A draft in 2–3 days, free.', 'Тарҳ дар 2–3 рӯз — ройгон.');
+  const needs: Need[] = [
+    { id: 'site', name: t('Сайт', 'Website', 'Сомона'), price: t('от $320', 'from $320', 'аз $320'), note: draft },
+    { id: 'store', name: t('Магазин', 'Store', 'Мағоза'), price: t('от $540', 'from $540', 'аз $540'), note: draft },
+    { id: 'bot', name: t('Бот', 'Bot', 'Бот'), price: t('от $160', 'from $160', 'аз $160'), note: draft },
+    // TODO: the owner has not set a CRM price yet; put it here when he does
+    {
+      id: 'crm',
+      name: 'CRM',
+      price: t('по задаче', 'on request', 'аз рӯи вазифа'),
+      note: t('Цену назову, когда разберём задачу.', 'I name the price once we go through the task.', 'Нархро баъди баррасии вазифа мегӯям.'),
+    },
+  ];
+  const faq = [
+    [
+      t('Сколько стоит?', 'How much does it cost?', 'Чанд пул меистад?'),
+      t(
+        'Сайт — от $320, интернет-магазин — от $540, Telegram-бот — от $160. Точную цену называю, когда разберём задачу.',
+        'A website from $320, an online store from $540, a Telegram bot from $160. I name the exact price once we go through the task.',
+        'Сомона — аз $320, мағозаи онлайн — аз $540, боти Telegram — аз $160. Нархи аниқро баъди баррасии вазифа мегӯям.',
+      ),
+    ],
+    [
+      t('Как быстро будет результат?', 'How soon will I see something?', 'Натиҷа кай мешавад?'),
+      t(
+        'Первый черновик — через 2–3 дня после разговора, бесплатно.',
+        'The first draft comes 2–3 days after we talk, free of charge.',
+        'Тарҳи аввал — 2–3 рӯз баъди суҳбат, ройгон.',
+      ),
+    ],
+    [
+      t('Как проходит оплата?', 'How does payment work?', 'Пардохт чӣ тавр мегузарад?'),
+      t(
+        'Сначала бесплатный черновик. Понравился — предоплата 50%, остальное по готовности.',
+        'First a free draft. If you like it, 50% upfront and the rest when it’s done.',
+        'Аввал тарҳи ройгон. Агар писанд ояд — 50% пешпардохт, боқимонда баъди тайёр шудан.',
+      ),
+    ],
+    [
+      t('Можно без технического задания?', 'Can I come without a spec?', 'Бе супориши техникӣ мумкин аст?'),
+      t(
+        'Да. Опишите задачу своими словами — коротко, как получится. В форме можно выбрать «Не знаю».',
+        'Yes. Describe the task in your own words, however short. The form has an “I don’t know” option.',
+        'Ҳа. Вазифаро бо суханони худ нависед — кӯтоҳ, чӣ хел ки шавад. Дар форма «Намедонам»-ро интихоб кардан мумкин.',
+      ),
+    ],
+    [
+      t('На каком языке можно общаться?', 'Which languages do you speak?', 'Бо кадом забон гап задан мумкин?'),
+      t(
+        'На русском, таджикском или английском. Сайт тоже может быть на нескольких языках — сайт mimi, например, на трёх.',
+        'Russian, Tajik or English. The site can be multilingual too — mimi’s site has three languages.',
+        'Бо русӣ, тоҷикӣ ё англисӣ. Сомона ҳам метавонад бисёрзабона бошад — масалан, сомонаи mimi се забон дорад.',
+      ),
+    ],
+    [
+      t('Только клиенты из Душанбе?', 'Only clients from Dushanbe?', 'Танҳо мизоҷони Душанбе?'),
+      t(
+        'Нет. Работаю из Душанбе с клиентами из Таджикистана и других стран.',
+        'No. I work from Dushanbe with clients in Tajikistan and other countries.',
+        'Не. Аз Душанбе бо мизоҷони Тоҷикистон ва дигар кишварҳо кор мекунам.',
+      ),
+    ],
+  ];
   function languageUrl(l: Lang) {
     if (typeof window === 'undefined') return localePath(l === 'en' ? 'en' : 'ru');
     const url = new URL(location.href);
@@ -110,19 +446,18 @@ export function Studio({ locale, works, reviews }: Props) {
     else url.searchParams.delete('ui');
     return url.href;
   }
-  // soft entrance: fade and a small lift, once
   const rise = reduced
     ? {}
     : {
-        initial: { opacity: 0, y: 28 },
+        initial: { opacity: 0, y: 32 },
         whileInView: { opacity: 1, y: 0 },
         viewport: { once: true, margin: '0px 0px -10% 0px' },
-        transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] as const },
+        transition: { duration: 0.9, ease },
       };
 
   return (
     <div
-      className="aly26"
+      className={'aly26 ' + fonts}
       lang={lang}
       id="top"
       onClick={() => {
@@ -164,8 +499,11 @@ export function Studio({ locale, works, reviews }: Props) {
                 </div>
               )}
             </div>
-            <a className="s-btn" href={start}>
-              {discuss}
+            <a className="s-btn" href={start} aria-label={discuss}>
+              <span className="long">{discuss}</span>
+              <span className="short" aria-hidden>
+                {t('Обсудить', 'Let’s talk', 'Муҳокима')}
+              </span>
             </a>
             <button
               className="s-burger"
@@ -181,102 +519,225 @@ export function Studio({ locale, works, reviews }: Props) {
       </header>
 
       <main>
-        <section className="s-wrap s-intro">
-          <h1>{t('Алишер Гафуров', 'Alisher Gafurov', 'Алишер Ғафуров')}</h1>
-          <p>
-            {t(
-              'Сайты, магазины и Telegram-боты. Душанбе.',
-              'Websites, online stores and Telegram bots. Dushanbe.',
-              'Сомонаҳо, мағозаҳо ва ботҳои Telegram. Душанбе.',
-            )}
-          </p>
-          <a href="#about" className="s-status">
-            <span className="a-avatar">
-              <img alt="" src="/me/blue-street.webp" width={36} height={36} />
-            </span>
-            {t('Открыт для проектов', 'Available for projects', 'Лоиҳа қабул мекунам')}
-          </a>
+        <section className="p-hero">
+          <div className="s-wrap p-stage">
+            <Poster lines={lines} label={lines.join(' ').replace(/\*/g, '')} still={reduced} />
+            <div className="p-foot">
+              <a href="#about" className="p-who">
+                <span className="a-avatar">
+                  <img alt="" src="/me/blue-street.webp" width={44} height={44} />
+                </span>
+                <span>
+                  <b>{t('Алишер Гафуров', 'Alisher Gafurov', 'Алишер Ғафуров')}</b>
+                  {t('Открыт для проектов · Душанбе', 'Available for projects · Dushanbe', 'Лоиҳа қабул мекунам · Душанбе')}
+                </span>
+              </a>
+              <a className="p-cta" href={start}>
+                <span>{discuss}</span>
+                <i>
+                  <Arrow />
+                </i>
+              </a>
+            </div>
+          </div>
         </section>
 
-        <section id="work" className="s-wrap s-works" aria-label={t('Работы', 'Work', 'Корҳо')}>
-          {works.map((w, i) => {
-            const [title, kind] = kinds[w.id];
-            const href = w.href && !w.external ? localePath(locale, w.href) : (w.href ?? undefined);
-            return (
-              <motion.article key={w.id} {...(i === 0 ? {} : rise)}>
-                <a href={href} {...(w.external ? { target: '_blank', rel: 'noreferrer' } : {})} className="s-work">
-                  <div className="s-frame" style={{ backgroundColor: w.color }}>
-                    <Cover work={w} title={title} first={i === 0} />
-                  </div>
-                  <p className="s-caption">
-                    <span>{title}</span> · {kind}
-                    {w.concept ? (
-                      <>
-                        {' · '}
-                        <em>{t('концепт', 'concept', 'консепт')}</em>
-                      </>
-                    ) : (
-                      w.year && ` · ${w.year}`
-                    )}
-                    {w.external && <span aria-hidden> ↗</span>}
-                  </p>
-                </a>
-              </motion.article>
-            );
-          })}
-        </section>
+        <div className="r-cross">
+          <Ribbon items={directions} speed={-40} tone="dim" flow={flow} />
+          <Ribbon items={facts} speed={60} tone="hot" flow={flow} />
+          <p className="sr-only">{facts.join('. ')}</p>
+        </div>
 
-        <motion.section id="about" className="s-wrap s-about" {...rise}>
-          <img
-            src="/me/blue-street.webp"
-            alt={t('Алишер Гафуров', 'Alisher Gafurov', 'Алишер Ғафуров')}
-            width={1400}
-            height={2489}
-            loading="lazy"
-          />
-          <div>
-            <span className="s-label">{t('Обо мне', 'About', 'Дар бораи ман')}</span>
+        <section
+          id="work"
+          className="c-section"
+          aria-label={t('Работы', 'Work', 'Корҳо')}
+          onPointerMove={(e) => {
+            cx.set(e.clientX);
+            cy.set(e.clientY);
+          }}
+        >
+          <motion.div className="s-wrap c-head" {...rise}>
+            <h2>
+              {t('Работы', 'Work', 'Корҳо')}
+              <sup>{works.length}</sup>
+            </h2>
             <p>
               {t(
-                'Живу в Душанбе. Мне нравится самому пройти весь путь — от идеи за кофе до готового сайта.',
-                'Based in Dushanbe. I like going the whole way myself — from an idea over coffee to the finished site.',
-                'Дар Душанбе зиндагӣ мекунам. Аз суҳбати аввал то оғози кор бо шумо ҳастам.',
+                'Проекты для клиентов в Душанбе и за рубежом.',
+                'Projects for clients in Dushanbe and abroad.',
+                'Лоиҳаҳо барои мизоҷон дар Душанбе ва хориҷа.',
               )}
             </p>
-            <p className="s-muted">
-              {PROJECTS} {t('проектов', 'projects', 'лоиҳа')}
-            </p>
+          </motion.div>
+          <div className="s-wrap c-stack">
+            {works.map((w, i) => {
+              const [title, kind] = kinds[w.id];
+              const href = w.href && !w.external ? localePath(locale, w.href) : (w.href ?? undefined);
+              const cursor = w.external ? t('Открыть сайт', 'Open site', 'Кушодан') : t('Смотреть', 'View', 'Дидан');
+              return (
+                <Card key={w.id} last={i === works.length - 1}>
+                  <a
+                    href={href}
+                    {...(w.external ? { target: '_blank', rel: 'noreferrer' } : {})}
+                    className="c-card"
+                    onPointerEnter={(e) => {
+                      cx.jump(e.clientX);
+                      cy.jump(e.clientY);
+                      setLabel(cursor);
+                    }}
+                    onPointerLeave={() => setLabel(null)}
+                  >
+                    <div className="c-text">
+                      <h3>{title}</h3>
+                      <p>
+                        {kind}
+                        {w.concept ? (
+                          <em>{t('концепт', 'concept', 'консепт')}</em>
+                        ) : (
+                          w.year && <span> · {w.year}</span>
+                        )}
+                      </p>
+                      <span className="c-go">
+                        {cursor}
+                        <Arrow external={w.external} />
+                      </span>
+                    </div>
+                    <div className="c-art">
+                      <Cover work={w} title={title} />
+                    </div>
+                  </a>
+                </Card>
+              );
+            })}
           </div>
-        </motion.section>
+          <motion.div
+            className="w-cursor"
+            aria-hidden
+            style={{ x: cx, y: cy }}
+            animate={{ scale: label ? 1 : 0, opacity: label ? 1 : 0 }}
+            transition={{ duration: 0.3, ease }}
+          >
+            <span>{label}</span>
+          </motion.div>
+        </section>
 
-        {reviews.length > 0 && (
-          <motion.section className="s-wrap s-reviews" {...rise}>
-            <span className="s-label">{t('Отзывы', 'Reviews', 'Андешаҳо')}</span>
-            <div>
-              {reviews.map((r) => (
-                <figure key={r.name + r.text.slice(0, 16)}>
-                  <blockquote>«{r.text}»</blockquote>
-                  <figcaption>{[r.name, r.company].filter(Boolean).join(' · ')}</figcaption>
-                </figure>
-              ))}
-            </div>
-          </motion.section>
-        )}
-
-        <motion.section id="contact" className="s-wrap s-contact" {...rise}>
-          <span className="s-label">{t('Контакты', 'Contact', 'Тамос')}</span>
-          <h2>{t('Есть проект? Напишите.', 'Have a project? Write to me.', 'Лоиҳа доред? Нависед.')}</h2>
-          <div className="s-links">
-            {links.map(([name, href]) => (
-              <a key={name} href={href} target="_blank" rel="noreferrer">
-                {name}
-              </a>
+        <section className="n-sec" aria-label={t('Цифры', 'Numbers', 'Рақамҳо')}>
+          <div className="s-wrap n-grid">
+            {numbers.map(([value, caption], i) => (
+              <motion.div key={i} className="n-item" {...rise} transition={{ duration: 0.9, ease, delay: i * 0.08 }}>
+                <b>{value}</b>
+                <span>{caption}</span>
+              </motion.div>
             ))}
           </div>
-          <a className="s-btn" href={start}>
-            {discuss}
-          </a>
-        </motion.section>
+        </section>
+
+        <section className="s-wrap q-sec" aria-labelledby="need-title">
+          <motion.div className="q-head" {...rise}>
+            <h2 id="need-title">{t('Что вам нужно?', 'What do you need?', 'Ба шумо чӣ лозим?')}</h2>
+            <p>{t('Цены — стартовые. Наведите или нажмите.', 'Starting prices. Hover or tap.', 'Нархҳои ибтидоӣ. Пахш кунед.')}</p>
+          </motion.div>
+          <Needs items={needs} start={start} cta={discuss} />
+        </section>
+
+        <section id="about" className="a-sec">
+          <div className="s-wrap a-grid">
+            <motion.figure className="a-big" {...rise}>
+              <img
+                src="/me/laptop.webp"
+                alt={t('Алишер за работой в кафе', 'Alisher working in a café', 'Алишер ҳангоми кор дар қаҳвахона')}
+                width={1125}
+                height={2000}
+                loading="lazy"
+              />
+            </motion.figure>
+            <div className="a-text">
+              <motion.p className="a-name" {...rise}>
+                {t('Алишер Гафуров', 'Alisher Gafurov', 'Алишер Ғафуров')}
+              </motion.p>
+              <motion.p className="a-line" {...rise}>
+                {t(
+                  'Живу в Душанбе. Мне нравится самому пройти весь путь — от идеи за кофе до готового сайта.',
+                  'Based in Dushanbe. I like going the whole way myself — from an idea over coffee to the finished site.',
+                  'Дар Душанбе зиндагӣ мекунам. Ба ман маъқул аст, ки тамоми роҳро худам тай кунам — аз ғоя сари қаҳва то сомонаи тайёр.',
+                )}
+              </motion.p>
+              <motion.figure className="a-small" {...rise}>
+                <img
+                  src="/me/call.webp"
+                  alt={t('Алишер на созвоне', 'Alisher on a call', 'Алишер ҳангоми суҳбат')}
+                  width={1125}
+                  height={2000}
+                  loading="lazy"
+                />
+              </motion.figure>
+            </div>
+          </div>
+        </section>
+
+        {reviews.length > 0 && (
+          <section className="v-sec" aria-labelledby="reviews-title">
+            <div className="s-wrap">
+              <motion.h2 id="reviews-title" {...rise}>
+                {t('Отзывы', 'Reviews', 'Андешаҳо')}
+              </motion.h2>
+              <div className="v-grid">
+                {reviews.map((r, i) => (
+                  <motion.figure key={r.name + r.text.slice(0, 16)} {...rise} transition={{ duration: 0.9, ease, delay: i * 0.1 }}>
+                    <blockquote>«{r.text}»</blockquote>
+                    <figcaption>
+                      <b>{r.name}</b>
+                      {r.company && <span>{r.company}</span>}
+                    </figcaption>
+                  </motion.figure>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        <section className="s-wrap f-sec" aria-labelledby="faq-title">
+          <motion.h2 id="faq-title" {...rise}>
+            {t('Вопросы', 'Questions', 'Саволҳо')}
+          </motion.h2>
+          <div className="f-list">
+            {faq.map(([q, a]) => (
+              <details key={q}>
+                <summary>
+                  {q}
+                  <i aria-hidden />
+                </summary>
+                <p>{a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <section id="contact" className="z-sec" aria-labelledby="contact-title">
+          <div className="s-wrap">
+            <h2 id="contact-title" className="z-title">
+              <span>{t('Есть', 'Got a', 'Лоиҳа')}</span>
+              <span>{t('проект?', 'project?', 'доред?')}</span>
+            </h2>
+            <div className="z-foot">
+              <a className="z-cta" href={start}>
+                <span>{discuss}</span>
+                <i>
+                  <Arrow />
+                </i>
+              </a>
+              <div className="z-links">
+                {links.map(([name, href]) => (
+                  <a key={name} href={href} target="_blank" rel="noreferrer">
+                    {name}
+                    <Arrow external />
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
 
       <footer className="s-wrap s-foot">
