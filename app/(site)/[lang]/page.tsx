@@ -6,6 +6,7 @@ import { getDictionary } from '@/lib/i18n/server';
 import { getPublishedCases, getTestimonials } from '@/lib/cases';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { Studio, type Work } from '@/components/home/Studio';
+import { tajik } from '@/lib/content/brief-tg';
 import './studio.css';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -52,7 +53,7 @@ const cover = (id: string, size: 'desktop' | 'mobile') =>
   existsSync(join(process.cwd(), 'public/covers', `${id}-${size}.webp`)) ? `/covers/${id}-${size}.webp` : null;
 
 export default async function HomePage() {
-  const [{ lang }, cases, reviews] = await Promise.all([getDictionary(), getPublishedCases(), getTestimonials()]);
+  const [{ lang, t }, cases, reviews] = await Promise.all([getDictionary(), getPublishedCases(), getTestimonials()]);
 
   const works: Work[] = WORKS.map((w) => {
     const published = w.caseSlug ? cases.find((c) => c.slug === w.caseSlug) : undefined;
@@ -81,6 +82,8 @@ export default async function HomePage() {
         rating,
         gender,
       }))}
+      // the booking form at the bottom; Tajik is chosen in the browser, so both come along
+      brief={{ main: t.brief, tg: lang === 'ru' ? tajik(t.brief) : t.brief }}
     />
   );
 }

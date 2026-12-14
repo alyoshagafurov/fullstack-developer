@@ -5,7 +5,6 @@ import {
   animate,
   useAnimationFrame,
   useInView,
-  useMotionValueEvent,
   useMotionValue,
   useReducedMotion,
   useScroll,
@@ -17,7 +16,11 @@ import {
 } from 'motion/react';
 import { Logo } from '@/components/ui/Logo';
 import { Voices, type Voice } from '@/components/home/Voices';
+import { useRow } from '@/components/home/useRow';
+import { RowNav } from '@/components/home/RowNav';
 import { site, PROJECTS } from '@/lib/content/site';
+import { BriefForm } from '@/components/brief/BriefForm';
+import type { BriefCopy } from '@/lib/content/brief';
 import { localePath, type Locale } from '@/lib/i18n';
 
 type Lang = Locale | 'tg';
@@ -92,7 +95,7 @@ function Poster({ lines, label, still }: { lines: string[]; label: string; still
       const least = Math.min(...sizes);
       sizes.forEach((v, i) => (sizes[i] = Math.min(v, least * (width < 700 ? 1.6 : 1.3))));
       // the lines together may take at most this share of the screen
-      const room = Math.max(window.innerHeight * (width < 700 ? 0.58 : 0.56), 260);
+      const room = Math.max(window.innerHeight * (width < 700 ? 0.4 : 0.44), 220);
       const total = sizes.reduce((a, b) => a + b * 0.86, 0);
       const k = Math.min(1, room / total);
       rows.forEach((r, i) => (r.style.fontSize = `${Math.floor(sizes[i] * k * 0.995)}px`));
@@ -198,118 +201,34 @@ function Ribbon({ items, speed, tone, flow }: { items: string[]; speed: number; 
 }
 
 /**
- * The works, side by side.
- *
- * On a wide screen with motion allowed, the section is as tall as the row is
- * wide and its inside stays on screen, so scrolling down slides the row left.
- * On a phone, or with reduced motion, it is a plain row to swipe, snapping
- * card by card. Either way the counter, the bar and the two arrows say where
- * you are and move you one card at a time.
+ * The works, side by side. Scrolling down goes straight past; to look through
+ * them you swipe, drag, scroll sideways or press the arrows.
  */
 function Rail({
   count,
-  pinned,
   head,
   children,
   t,
   onPointerMove,
 }: {
   count: number;
-  pinned: boolean;
   head: ReactNode;
   children: ReactNode;
   t: (r: string, e: string, g: string) => string;
   onPointerMove: (e: React.PointerEvent) => void;
 }) {
-  const section = useRef<HTMLElement>(null);
-  const track = useRef<HTMLDivElement>(null);
-  const [travel, setTravel] = useState(0);
-  const [at, setAt] = useState(0);
-  const { scrollYProgress } = useScroll({ target: section, offset: ['start start', 'end end'] });
-  const x = useTransform(scrollYProgress, (p) => -p * travel);
-  const bar = useTransform(scrollYProgress, (p) => p);
-  const [free, setFree] = useState(0);
-
-  useIsoLayout(() => {
-    const el = track.current;
-    if (!el) return;
-    const measure = () => setTravel(Math.max(0, el.scrollWidth - el.clientWidth));
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [pinned]);
-
-  useMotionValueEvent(scrollYProgress, 'change', (p) => {
-    if (pinned) setAt(Math.round(p * (count - 1)));
-  });
-
-  function go(step: number) {
-    const next = Math.min(count - 1, Math.max(0, at + step));
-    if (pinned) {
-      const el = section.current;
-      if (!el) return;
-      const top = el.getBoundingClientRect().top + window.scrollY;
-      window.scrollTo({ top: top + (next / (count - 1)) * (el.offsetHeight - window.innerHeight), behavior: 'smooth' });
-    } else {
-      const el = track.current;
-      const card = el?.children[next] as HTMLElement | undefined;
-      if (el && card) {
-        const shift = card.getBoundingClientRect().left - el.getBoundingClientRect().left - parseFloat(getComputedStyle(el).paddingLeft);
-        el.scrollBy({ left: shift, behavior: 'smooth' });
-      }
-    }
-    setAt(next);
-  }
-
+  const row = useRow(count);
   return (
-    <section
-      id="work"
-      ref={section}
-      className={'h-sec' + (pinned ? ' pinned' : ' free')}
-      aria-label={t('Работы', 'Work', 'Корҳо')}
-      style={pinned && travel ? { height: `calc(100svh + ${travel}px)` } : undefined}
-      onPointerMove={onPointerMove}
-    >
-      <div className="h-pin">
-        <div className="s-wrap h-head">
-          {head}
-          <div className="h-nav">
-            <span className="h-count">
-              <b>{String(at + 1).padStart(2, '0')}</b> / {String(count).padStart(2, '0')}
-            </span>
-            <button type="button" onClick={() => go(-1)} disabled={at === 0} aria-label={t('Назад', 'Previous', 'Пеш')}>
-              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden style={{ transform: 'scaleX(-1)' }}>
-                <path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </button>
-            <button type="button" onClick={() => go(1)} disabled={at === count - 1} aria-label={t('Дальше', 'Next', 'Баъдӣ')}>
-              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden>
-                <path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </button>
-          </div>
-        </div>
-        <motion.div
-          ref={track}
-          className="h-track"
-          style={pinned ? { x } : undefined}
-          onScroll={
-            pinned
-              ? undefined
-              : (e) => {
-                  const el = e.currentTarget;
-                  const p = el.scrollLeft / Math.max(1, el.scrollWidth - el.clientWidth);
-                  setFree(p);
-                  setAt(Math.round(p * (count - 1)));
-                }
-          }
-        >
-          {children}
-        </motion.div>
-        <div className="s-wrap h-bar" aria-hidden>
-          <motion.i style={{ scaleX: pinned ? bar : free }} />
-        </div>
+    <section id="work" className="h-sec" aria-label={t('Работы', 'Work', 'Корҳо')} onPointerMove={onPointerMove}>
+      <div className="s-wrap h-head">
+        {head}
+        <RowNav at={row.at} count={count} go={row.go} className="h-nav" labels={[t('Назад', 'Previous', 'Пеш'), t('Дальше', 'Next', 'Баъдӣ')]} />
+      </div>
+      <div ref={row.ref} className="h-track">
+        {children}
+      </div>
+      <div className="s-wrap h-bar" aria-hidden>
+        <i style={{ transform: `scaleX(${Math.max(0.04, row.progress)})` }} />
       </div>
     </section>
   );
@@ -343,6 +262,7 @@ type Props = {
   fonts: string;
   works: Work[];
   reviews: Voice[];
+  brief: { main: BriefCopy; tg: BriefCopy };
 };
 /** A number that counts up once it scrolls into view; the final value is in the HTML from the start. */
 function Count({ to, still }: { to: number; still: boolean }) {
@@ -394,7 +314,7 @@ function Needs({ items, start, cta }: { items: Need[]; start: string; cta: strin
   );
 }
 
-export function Studio({ locale, fonts, works, reviews }: Props) {
+export function Studio({ locale, fonts, works, reviews, brief }: Props) {
   const [lang, setLang] = useState<Lang>(locale);
   const t = (r: string, e: string, g: string) => (lang === 'ru' ? r : lang === 'tg' ? g : e);
   const [menu, setMenu] = useState(false),
@@ -431,7 +351,8 @@ export function Studio({ locale, fonts, works, reviews }: Props) {
     };
   }, []);
 
-  const start = localePath(locale, '/start') + (lang === 'tg' ? '?ui=tg' : '');
+  // every «Discuss» on the home page leads to the form at the bottom
+  const start = '#brief';
   const discuss = t('Обсудить проект', 'Discuss your project', 'Лоиҳаро муҳокима кунем');
   const nav = [
     ['#work', t('Работы', 'Work', 'Корҳо')],
@@ -482,21 +403,15 @@ export function Studio({ locale, fonts, works, reviews }: Props) {
     { id: 'site', name: t('Сайт', 'Website', 'Сомона'), price: t('от $320', 'from $320', 'аз $320'), note: draft },
     { id: 'store', name: t('Магазин', 'Store', 'Мағоза'), price: t('от $540', 'from $540', 'аз $540'), note: draft },
     { id: 'bot', name: t('Бот', 'Bot', 'Бот'), price: t('от $160', 'from $160', 'аз $160'), note: draft },
-    // TODO: the owner has not set a CRM price yet; put it here when he does
-    {
-      id: 'crm',
-      name: 'CRM',
-      price: t('по задаче', 'on request', 'аз рӯи вазифа'),
-      note: t('Цену назову, когда разберём задачу.', 'I name the price once we go through the task.', 'Нархро баъди баррасии вазифа мегӯям.'),
-    },
+    { id: 'crm', name: 'CRM', price: t('от $400', 'from $400', 'аз $400'), note: draft },
   ];
   const faq = [
     [
       t('Сколько стоит?', 'How much does it cost?', 'Чанд пул меистад?'),
       t(
-        'Сайт — от $320, интернет-магазин — от $540, Telegram-бот — от $160. Точную цену называю, когда разберём задачу.',
-        'A website from $320, an online store from $540, a Telegram bot from $160. I name the exact price once we go through the task.',
-        'Сомона — аз $320, мағозаи онлайн — аз $540, боти Telegram — аз $160. Нархи аниқро баъди баррасии вазифа мегӯям.',
+        'Сайт — от $320, интернет-магазин — от $540, Telegram-бот — от $160, CRM — от $400. Точную цену называю, когда разберём задачу.',
+        'A website from $320, an online store from $540, a Telegram bot from $160, a CRM from $400. I name the exact price once we go through the task.',
+        'Сомона — аз $320, мағозаи онлайн — аз $540, боти Telegram — аз $160, CRM — аз $400. Нархи аниқро баъди баррасии вазифа мегӯям.',
       ),
     ],
     [
@@ -626,6 +541,20 @@ export function Studio({ locale, fonts, works, reviews }: Props) {
           <div className="s-wrap p-stage">
             <Poster lines={lines} label={lines.join(' ').replace(/\*/g, '')} still={reduced} />
             <div className="p-foot">
+              <a href="#work" className="p-fan" aria-label={t('Смотреть работы', 'See the work', 'Дидани корҳо')}>
+                {works.map((w, i) => (
+                  <span key={w.id} className="p-shot" style={{ '--i': i, '--n': works.length } as React.CSSProperties}>
+                    <picture>
+                      <source media="(max-width: 700px)" srcSet={`/cases/top/${w.id}-phone.webp`} />
+                      <img src={`/cases/top/${w.id}-desktop.webp`} alt="" width={1200} height={750} />
+                    </picture>
+                  </span>
+                ))}
+                <span className="p-fan-tag">
+                  {t('Работы', 'Work', 'Корҳо')} <b>{works.length}</b>
+                  <Arrow />
+                </span>
+              </a>
               <a href="#about" className="p-who">
                 <span className="a-avatar">
                   <img alt="" src="/me/blue-street.webp" width={44} height={44} />
@@ -653,7 +582,6 @@ export function Studio({ locale, fonts, works, reviews }: Props) {
 
         <Rail
           count={works.length + 1}
-          pinned={!narrow && !reduced}
           t={t}
           onPointerMove={(e) => {
             cx.set(e.clientX);
@@ -799,19 +727,21 @@ export function Studio({ locale, fonts, works, reviews }: Props) {
         </section>
 
         <section id="contact" className="z-sec" aria-labelledby="contact-title">
-          <div className="s-wrap">
-            <h2 id="contact-title" className="z-title">
-              <span>{t('Есть', 'Got a', 'Лоиҳа')}</span>
-              <span>{t('проект?', 'project?', 'доред?')}</span>
-            </h2>
-            <div className="z-foot">
-              <a className="z-cta" href={start}>
-                <span>{discuss}</span>
-                <i>
-                  <Arrow />
-                </i>
-              </a>
+          <div className="s-wrap z-grid">
+            <div className="z-side">
+              <h2 id="contact-title" className="z-title">
+                <span>{t('Есть', 'Got a', 'Лоиҳа')}</span>
+                <span>{t('проект?', 'project?', 'доред?')}</span>
+              </h2>
+              <p className="z-lead">
+                {t(
+                  'Пять коротких вопросов — и я отвечу в течение дня. Черновик за 2–3 дня, бесплатно.',
+                  'Five short questions, and I reply within a day. A free draft in 2–3 days.',
+                  'Панҷ саволи кӯтоҳ — ва ман дар давоми рӯз ҷавоб медиҳам. Тарҳ дар 2–3 рӯз, ройгон.',
+                )}
+              </p>
               <div className="z-links">
+                <span>{t('Или напишите сразу', 'Or write straight away', 'Ё фавран нависед')}</span>
                 {links.map(([name, href]) => (
                   <a key={name} href={href} target="_blank" rel="noreferrer">
                     {name}
@@ -819,6 +749,9 @@ export function Studio({ locale, fonts, works, reviews }: Props) {
                   </a>
                 ))}
               </div>
+            </div>
+            <div id="brief" className="z-form" data-tone="blue">
+              <BriefForm key={lang} lang={locale} copy={lang === 'tg' ? brief.tg : brief.main} />
             </div>
           </div>
         </section>

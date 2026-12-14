@@ -1,18 +1,15 @@
 'use client';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react';
+import { useRow } from '@/components/home/useRow';
+import { RowNav } from '@/components/home/RowNav';
 
 /*
- * Reviews on the home page: one at a time, large.
- *
- * The section is taller than the screen and its inside stays put, so scrolling
- * down turns the pages; the arrows, the numbered bars and a sideways swipe do
- * the same by moving the page to where that review sits. A visitor can always
- * just keep scrolling: nothing here holds the page.
+ * Reviews on the home page: a row of cards to swipe, drag or step through
+ * with the arrows. Scrolling down goes straight past them.
  *
  * Leaving a review opens a form over the page. It posts to /api/review — the
- * same door the old form and the Telegram Mini App use — so the review lands
- * unpublished and the owner gets it in the bot with «Опубликовать» under it.
+ * same door the Telegram Mini App uses — so the review lands unpublished and
+ * the owner gets it in the bot with «Опубликовать» under it.
  */
 
 export type Voice = {
@@ -33,14 +30,6 @@ function Star({ on }: { on: boolean }) {
   );
 }
 
-function Chevron({ back }: { back?: boolean }) {
-  return (
-    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden style={back ? { transform: 'scaleX(-1)' } : undefined}>
-      <path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
 function Face({ voice }: { voice: Voice }) {
   if (voice.gender) {
     return <img className="v-face" src={voice.gender === 'male' ? '/avatars/man.webp' : '/avatars/woman.webp'} alt="" width={56} height={56} loading="lazy" />;
@@ -53,128 +42,81 @@ function Face({ voice }: { voice: Voice }) {
 }
 
 export function Voices({ voices, t }: { voices: Voice[]; t: T }) {
-  const section = useRef<HTMLElement>(null);
-  const [index, setIndex] = useState(0);
   const [open, setOpen] = useState(false);
-  const reduced = useReducedMotion();
   const count = voices.length;
-  const { scrollYProgress } = useScroll({ target: section, offset: ['start start', 'end end'] });
-
-  useMotionValueEvent(scrollYProgress, 'change', (p) => {
-    if (count < 2) return;
-    setIndex(Math.min(count - 1, Math.max(0, Math.floor(p * count))));
-  });
-
-  /** Move the page to where review `i` is the one showing. */
-  function go(i: number) {
-    const el = section.current;
-    if (!el || count === 0) return;
-    const next = (i + count) % count;
-    const travel = el.offsetHeight - window.innerHeight;
-    const top = el.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo({ top: top + ((next + 0.5) / count) * travel, behavior: reduced ? 'auto' : 'smooth' });
-    setIndex(next);
-  }
-
-  // A sideways swipe on a phone turns the page.
-  const touch = useRef<{ x: number; y: number } | null>(null);
+  const row = useRow(count);
 
   return (
-    <section
-      id="reviews"
-      ref={section}
-      className="v-sec"
-      aria-roledescription="carousel"
-      aria-label={t('Отзывы', 'Reviews', 'Андешаҳо')}
-      style={{ height: count > 1 ? `calc(100svh + ${(count - 1) * 55}svh)` : undefined }}
-    >
-      <div
-        className="v-pin"
-        onPointerDown={(e) => {
-          if (e.pointerType !== 'mouse') touch.current = { x: e.clientX, y: e.clientY };
-        }}
-        onPointerUp={(e) => {
-          const start = touch.current;
-          touch.current = null;
-          if (!start) return;
-          const dx = e.clientX - start.x;
-          if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(e.clientY - start.y)) go(index + (dx < 0 ? 1 : -1));
-        }}
-      >
-        <div className="s-wrap v-stage">
-          <div className="v-top">
-            <h2>{t('Отзывы', 'Reviews', 'Андешаҳо')}</h2>
+    <section id="reviews" className="v-sec" aria-roledescription="carousel" aria-label={t('Отзывы', 'Reviews', 'Андешаҳо')}>
+      <div className="s-wrap v-top">
+        <h2>{t('Отзывы', 'Reviews', 'Андешаҳо')}</h2>
+        <div className="v-tools">
+          <button type="button" className="v-write" onClick={() => setOpen(true)}>
+            {t('Оставить отзыв', 'Leave a review', 'Андеша гузоштан')}
+          </button>
+          {count > 1 && (
+            <RowNav
+              at={row.at}
+              count={count}
+              go={row.go}
+              className="h-nav v-arrows"
+              labels={[t('Предыдущий отзыв', 'Previous review', 'Андешаи пешина'), t('Следующий отзыв', 'Next review', 'Андешаи навбатӣ')]}
+            />
+          )}
+        </div>
+      </div>
+
+      {count > 0 ? (
+        <div ref={row.ref} className="v-track">
+          {voices.map((v, i) => (
+            <figure
+              key={v.name + v.text.slice(0, 12)}
+              className={'v-card' + (v.text.length > 260 ? ' long' : '')}
+              aria-roledescription="slide"
+              aria-label={`${i + 1} / ${count}`}
+            >
+              <div className="v-head">
+                {v.rating ? (
+                  <div className="v-stars" role="img" aria-label={t(`Оценка ${v.rating} из 5`, `Rated ${v.rating} of 5`, `Баҳо ${v.rating} аз 5`)}>
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <Star key={n} on={n <= (v.rating ?? 0)} />
+                    ))}
+                  </div>
+                ) : (
+                  <span />
+                )}
+                <span className="v-mark" aria-hidden>
+                  ”
+                </span>
+              </div>
+              <blockquote>{v.text}</blockquote>
+              <figcaption>
+                <Face voice={v} />
+                <span>
+                  <b>{v.name}</b>
+                  {v.company && <small>{v.company}</small>}
+                </span>
+              </figcaption>
+            </figure>
+          ))}
+          <div className="v-card v-ask">
+            <p>{t('Работали со мной?', 'Worked with me?', 'Бо ман кор кардед?')}</p>
             <button type="button" className="v-write" onClick={() => setOpen(true)}>
               {t('Оставить отзыв', 'Leave a review', 'Андеша гузоштан')}
             </button>
           </div>
-
-          {count > 0 ? (
-            <div className="v-slides" aria-live="polite">
-              <span className="v-mark" aria-hidden>
-                ”
-              </span>
-              {voices.map((v, i) => (
-                <figure
-                  key={v.name + v.text.slice(0, 12)}
-                  className={'v-slide' + (i === index ? ' on' : '') + (v.text.length > 220 ? ' long' : '')}
-                  aria-hidden={i !== index}
-                  aria-roledescription="slide"
-                  aria-label={`${i + 1} / ${count}`}
-                >
-                  {v.rating ? (
-                    <div className="v-stars" role="img" aria-label={t(`Оценка ${v.rating} из 5`, `Rated ${v.rating} of 5`, `Баҳо ${v.rating} аз 5`)}>
-                      {[1, 2, 3, 4, 5].map((n) => (
-                        <Star key={n} on={n <= (v.rating ?? 0)} />
-                      ))}
-                    </div>
-                  ) : null}
-                  <blockquote>«{v.text}»</blockquote>
-                  <figcaption>
-                    <Face voice={v} />
-                    <span>
-                      <b>{v.name}</b>
-                      {v.company && <small>{v.company}</small>}
-                    </span>
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
-          ) : (
-            <p className="v-empty">{t('Здесь будут отзывы клиентов. Будьте первым.', 'Client reviews will appear here. Be the first.', 'Андешаҳои мизоҷон дар ин ҷо мешаванд. Аввалин шавед.')}</p>
-          )}
-
-          {count > 1 && (
-            <div className="v-nav">
-              <span className="v-count">
-                <b>{String(index + 1).padStart(2, '0')}</b> / {String(count).padStart(2, '0')}
-              </span>
-              <div className="v-bars">
-                {voices.map((v, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    className={i === index ? 'on' : undefined}
-                    aria-label={t(`Отзыв ${i + 1}`, `Review ${i + 1}`, `Андешаи ${i + 1}`)}
-                    aria-current={i === index}
-                    onClick={() => go(i)}
-                  >
-                    <i />
-                  </button>
-                ))}
-              </div>
-              <div className="v-arrows">
-                <button type="button" onClick={() => go(index - 1)} aria-label={t('Предыдущий отзыв', 'Previous review', 'Андешаи пешина')}>
-                  <Chevron back />
-                </button>
-                <button type="button" onClick={() => go(index + 1)} aria-label={t('Следующий отзыв', 'Next review', 'Андешаи навбатӣ')}>
-                  <Chevron />
-                </button>
-              </div>
-            </div>
-          )}
         </div>
-      </div>
+      ) : (
+        <p className="s-wrap v-empty">
+          {t('Здесь будут отзывы клиентов. Будьте первым.', 'Client reviews will appear here. Be the first.', 'Андешаҳои мизоҷон дар ин ҷо мешаванд. Аввалин шавед.')}
+        </p>
+      )}
+
+      {count > 1 && (
+        <div className="s-wrap h-bar" aria-hidden>
+          <i style={{ transform: `scaleX(${Math.max(0.04, row.progress)})` }} />
+        </div>
+      )}
       <ReviewDialog open={open} onClose={() => setOpen(false)} t={t} />
     </section>
   );

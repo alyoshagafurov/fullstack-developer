@@ -28,7 +28,7 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
   const initialType = (projectTypes as readonly string[]).includes(type ?? '') ? type : undefined;
 
   return (
-    <section className="relative min-h-[100svh] bg-wall">
+    <section data-tone="garnet" className="relative min-h-[100svh] bg-wall text-bone">
       <div className="hall flex min-h-[100svh] flex-col pt-28 pb-16 md:pt-32">
         {/*
          * The heading and the form centred as one block. The form's own
