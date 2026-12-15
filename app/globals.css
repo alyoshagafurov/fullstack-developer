@@ -454,6 +454,44 @@ html:has([data-mini]) {
 }
 
 /*
+ * The public site in the home page's two colours: garnet ink on light blue,
+ * and garnet bands with light blue type where a page used to go black.
+ * Scoped to the site's body, so the Mini App keeps its own look.
+ */
+body.museum,
+.museum [data-tone='light'] {
+  --color-wall: #bde0ff;
+  --color-wall-2: #aad3f7;
+  --color-wall-3: rgb(81 0 14 / 0.16);
+  --color-bone: #51000e;
+  --color-bone-2: rgb(81 0 14 / 0.72);
+  --color-bone-3: rgb(81 0 14 / 0.5);
+  --color-brass: #51000e;
+  --color-brass-2: #3c000a;
+  --color-action: #51000e;
+  --color-action-2: #64101f;
+  --color-action-3: #3c000a;
+  --color-seam: rgb(81 0 14 / 0.14);
+  --color-seam-2: rgb(81 0 14 / 0.28);
+  --font-display: var(--font-hero), 'Arial Narrow', system-ui, sans-serif;
+}
+.museum [data-tone='dark'] {
+  --color-wall: #51000e;
+  --color-wall-2: #64101f;
+  --color-wall-3: rgb(189 224 255 / 0.18);
+  --color-bone: #bde0ff;
+  --color-bone-2: rgb(189 224 255 / 0.74);
+  --color-bone-3: rgb(189 224 255 / 0.5);
+  --color-brass: #bde0ff;
+  --color-brass-2: #ffffff;
+  --color-action: #bde0ff;
+  --color-action-2: #d3eaff;
+  --color-action-3: #a6d2fa;
+  --color-seam: rgb(189 224 255 / 0.16);
+  --color-seam-2: rgb(189 224 255 / 0.32);
+}
+
+/*
  * The home page's two colours, for the request form. `blue`: garnet ink on
  * light blue, at the bottom of the home page. `garnet`: light blue on garnet,
  * the /start page. The one button that sends takes the ink colour, its text
@@ -489,7 +527,7 @@ html:has([data-mini]) {
   --color-seam: rgb(189 224 255 / 0.16);
   --color-seam-2: rgb(189 224 255 / 0.32);
 }
-:is([data-tone='blue'], [data-tone='garnet']) .bg-action {
+.museum .bg-action {
   color: var(--color-wall);
 }
 /* the page under a garnet section, so no white shows past its edges */
@@ -509,7 +547,7 @@ html:has(body.museum main > section[data-tone='garnet']:only-child) {
 
 @layer base {
   html:has(body.museum) {
-    background: var(--color-wall);
+    background: #bde0ff;
   }
 
   body.museum {
@@ -557,14 +595,20 @@ html:has(body.museum main > section[data-tone='garnet']:only-child) {
   .room-title,
   .mega {
     font-family: var(--font-display);
-    font-weight: 600;
-    letter-spacing: -0.04em;
+    font-weight: 800;
+    letter-spacing: -0.015em;
     text-wrap: balance;
   }
 
+  .hall-title,
+  .mega {
+    font-weight: 900;
+    text-transform: uppercase;
+  }
+
   .hall-title {
-    font-size: clamp(2.5rem, 7.2vw, 7.25rem);
-    line-height: 0.95;
+    font-size: clamp(3rem, 9vw, 9rem);
+    line-height: 0.86;
   }
 
   .room-title {
@@ -687,7 +731,7 @@ html:has(body.museum main > section[data-tone='garnet']:only-child) {
   .btn-bone,
   .btn-brand {
     background: var(--color-action);
-    color: #fff;
+    color: var(--color-wall);
   }
 
   .btn-bone:hover,

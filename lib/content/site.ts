@@ -52,7 +52,7 @@ export const site = {
    * 2.4 — the single button on the first screen.
    * The answer landed one field down, in 2.5; taken from there.
    */
-  heroCta: 'Обсудить проект',
+  heroCta: 'Оставить заявку',
 
   /** 3.1 — why him rather than an agency or another freelancer */
   why: [

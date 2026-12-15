@@ -41,7 +41,7 @@ export function LocalHero({
   photo: { src: string; alt: string };
 }) {
   return (
-    <section data-tone="dark" data-doors aria-labelledby="local-title" className="overflow-hidden bg-black text-bone">
+    <section data-tone="dark" data-doors aria-labelledby="local-title" className="overflow-hidden bg-wall text-bone">
       <div className="hall grid items-center gap-14 pt-28 pb-20 md:pt-36 md:pb-28 lg:min-h-[min(100svh,60rem)] lg:grid-cols-12 lg:gap-10 lg:pt-32">
         <div className="lg:col-span-7">
           <nav aria-label={crumbs.label} className="mb-8 text-[0.875rem] text-bone-3">
@@ -105,7 +105,7 @@ export function LocalHero({
  */
 export function LocalWho({ title, body, more, moreHref }: { title: string; body: readonly string[]; more: string; moreHref: string }) {
   return (
-    <section data-tone="dark" aria-labelledby="who-title" className="bg-black pb-24 text-bone md:pb-36">
+    <section data-tone="dark" aria-labelledby="who-title" className="bg-wall pb-24 text-bone md:pb-36">
       <div className="hall">
         <div className="grid gap-10 border-t border-seam pt-16 md:grid-cols-12 md:gap-12 md:pt-24">
           <h2 id="who-title" data-fade className={`${display} text-[clamp(2.5rem,5.4vw,5rem)] leading-[1.02] md:col-span-7`}>
@@ -243,21 +243,17 @@ export function LocalWork({
   title,
   note,
   items,
-  all,
-  allHref,
   home,
   homeHref,
 }: {
   title: string;
   note: string;
   items: LocalWorkItem[];
-  all: string;
-  allHref: string;
   home: string;
   homeHref: string;
 }) {
   return (
-    <section data-tone="dark" aria-labelledby="local-work-title" className="bg-black py-24 text-bone md:py-36">
+    <section data-tone="dark" aria-labelledby="local-work-title" className="bg-wall py-24 text-bone md:py-36">
       <div className="hall">
         <div data-fade className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <h2 id="local-work-title" className={`${display} text-[clamp(2.5rem,5.4vw,5rem)] leading-none`}>
@@ -291,11 +287,7 @@ export function LocalWork({
         </ul>
 
         <div data-fade className="mt-12 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-8">
-          <Link href={allHref} className={secondary()}>
-            {all}
-            {chevron}
-          </Link>
-          <Link href={homeHref} className={textLink()}>
+          <Link href={homeHref} className={secondary()}>
             {home}
             {chevron}
           </Link>
@@ -367,7 +359,7 @@ export function LocalClosing({
   avatar: { src: string; alt: string };
 }) {
   return (
-    <section data-tone="dark" data-doors aria-labelledby="local-final-title" className="bg-black py-28 text-center text-bone md:py-44">
+    <section data-tone="dark" data-doors aria-labelledby="local-final-title" className="bg-wall py-28 text-center text-bone md:py-44">
       <div className="hall">
         <div data-fade>
           <Image

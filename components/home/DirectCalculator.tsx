@@ -27,7 +27,7 @@ export function DirectCalculator({
   }
 
   return (
-    <section id="direct-calculator" data-tone="dark" aria-labelledby="calculator-title" className="scroll-mt-24 bg-black py-20 text-bone md:py-28">
+    <section id="direct-calculator" data-tone="dark" aria-labelledby="calculator-title" className="scroll-mt-24 bg-wall py-20 text-bone md:py-28">
       <div className="hall grid gap-8 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-5">
           <h2 id="calculator-title" className="max-w-[16ch] font-display text-[clamp(2.25rem,5.4vw,4.5rem)] leading-[1.04] font-semibold tracking-[-0.04em] text-balance">
@@ -46,12 +46,12 @@ export function DirectCalculator({
                 {field.label}
                 <input name={field.name} type="number" inputMode="numeric" min="0" max={field.max} step="1" required
                   placeholder={field.placeholder}
-                  className="min-h-12 w-full rounded-xl border border-seam-2 bg-black px-4 text-base text-bone placeholder:text-bone-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+                  className="min-h-12 w-full rounded-xl border border-seam-2 bg-wall px-4 text-base text-bone placeholder:text-bone-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
                 />
               </label>
             ))}
           </div>
-          <button type="submit" className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-action px-6 font-medium text-white hover:bg-action-2 sm:w-auto">
+          <button type="submit" className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-action px-6 font-medium text-wall hover:bg-action-2 sm:w-auto">
             {copy.calculate}
             <ArrowIcon />
           </button>

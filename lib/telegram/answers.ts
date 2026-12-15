@@ -159,7 +159,7 @@ export async function answerFor(intent: Intent): Promise<Answer | null> {
       const cases = (await getPublishedCases()).slice(0, 4);
       const keyboard = new InlineKeyboard();
       for (const row of cases) keyboard.url(row.title, `${site.url}/ru/work/${row.slug}`).row();
-      keyboard.url(clientButtons.work, `${site.url}/ru/work`);
+      keyboard.url(clientButtons.work, `${site.url}/ru#work`);
       const proof = site.stats[0];
       return {
         text: `${cases.length > 0 ? 'Несколько работ — остальные на сайте.' : 'Работы — на сайте.'}\n${html(proof.value)} ${html(proof.label)}.`,

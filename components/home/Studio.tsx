@@ -360,7 +360,7 @@ export function Studio({ locale, fonts, works, reviews, brief }: Props) {
 
   // the form's own page, for anyone without JavaScript; with it, the questions open over the page
   const start = localePath(locale, '/start') + (lang === 'tg' ? '?ui=tg' : '');
-  const discuss = t('Обсудить проект', 'Discuss your project', 'Лоиҳаро муҳокима кунем');
+  const discuss = t('Оставить заявку', 'Leave a request', 'Дархост гузоред');
   const nav = [
     ['#work', t('Работы', 'Work', 'Корҳо')],
     [localePath(locale, '/services'), t('Услуги', 'Services', 'Хизматҳо')],
@@ -410,15 +410,15 @@ export function Studio({ locale, fonts, works, reviews, brief }: Props) {
     { id: 'site', name: t('Сайт', 'Website', 'Сомона'), price: t('от $320', 'from $320', 'аз $320'), note: draft },
     { id: 'store', name: t('Магазин', 'Store', 'Мағоза'), price: t('от $540', 'from $540', 'аз $540'), note: draft },
     { id: 'bot', name: t('Бот', 'Bot', 'Бот'), price: t('от $160', 'from $160', 'аз $160'), note: draft },
-    { id: 'crm', name: 'CRM', price: t('от $400', 'from $400', 'аз $400'), note: draft },
+    { id: 'crm', name: 'CRM', price: t('от $700', 'from $700', 'аз $700'), note: draft },
   ];
   const faq = [
     [
       t('Сколько стоит?', 'How much does it cost?', 'Чанд пул меистад?'),
       t(
-        'Сайт — от $320, интернет-магазин — от $540, Telegram-бот — от $160, CRM — от $400. Точную цену называю, когда разберём задачу.',
-        'A website from $320, an online store from $540, a Telegram bot from $160, a CRM from $400. I name the exact price once we go through the task.',
-        'Сомона — аз $320, мағозаи онлайн — аз $540, боти Telegram — аз $160, CRM — аз $400. Нархи аниқро баъди баррасии вазифа мегӯям.',
+        'Сайт — от $320, интернет-магазин — от $540, Telegram-бот — от $160, CRM — от $700. Точную цену называю, когда разберём задачу.',
+        'A website from $320, an online store from $540, a Telegram bot from $160, a CRM from $700. I name the exact price once we go through the task.',
+        'Сомона — аз $320, мағозаи онлайн — аз $540, боти Telegram — аз $160, CRM — аз $700. Нархи аниқро баъди баррасии вазифа мегӯям.',
       ),
     ],
     [
@@ -487,7 +487,7 @@ export function Studio({ locale, fonts, works, reviews, brief }: Props) {
       id="top"
       onClick={(e) => {
         if (languages) setLanguages(false);
-        // every «Discuss your project» opens the questions over the page
+        // every «Leave a request» opens the questions over the page
         const link = (e.target as HTMLElement).closest('a');
         if (link && link.getAttribute('href') === start && !e.metaKey && !e.ctrlKey) {
           e.preventDefault();
@@ -594,7 +594,7 @@ export function Studio({ locale, fonts, works, reviews, brief }: Props) {
         </div>
 
         <Rail
-          count={works.length + 1}
+          count={works.length}
           t={t}
           onPointerMove={(e) => {
             cx.set(e.clientX);
@@ -645,15 +645,6 @@ export function Studio({ locale, fonts, works, reviews, brief }: Props) {
               </article>
             );
           })}
-          <article className="h-card h-end">
-            <a href={localePath(locale, '/work')}>
-              <span>{t('Все работы', 'All work', 'Ҳамаи корҳо')}</span>
-              <i>
-                <Arrow />
-              </i>
-              <small>{t('Кейсы, задачи и результаты', 'Cases, tasks and results', 'Лоиҳаҳо, вазифаҳо ва натиҷаҳо')}</small>
-            </a>
-          </article>
         </Rail>
         <motion.div
           className="w-cursor"
@@ -788,7 +779,6 @@ export function Studio({ locale, fonts, works, reviews, brief }: Props) {
         <span>© 2026 aly</span>
         <nav aria-label={t('Ещё', 'More', 'Дигар')}>
           {[
-            ['/work', t('Все работы', 'All work', 'Ҳамаи корҳо')],
             ['/services', t('Услуги и цены', 'Services and prices', 'Хизматҳо ва нархҳо')],
             ['/reviews', t('Отзывы', 'Reviews', 'Андешаҳо')],
           ].map(([path, caption]) => (

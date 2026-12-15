@@ -96,7 +96,6 @@ export default async function CasePage({ params }: Params) {
         data={{
           '@context': 'https://schema.org',
           ...breadcrumbs(crumbLang, crumbT, [
-            { name: crumbT.nav.work, path: '/work' },
             { name: row.title, path: `/work/${row.slug}` },
           ]),
         }}
@@ -104,7 +103,7 @@ export default async function CasePage({ params }: Params) {
       <HallHead
         title={row.title}
         script={caption}
-        back={{ href: localePath(lang, '/work'), label: t.work.breadcrumb }}
+        back={{ href: `${localePath(lang, '/')}#work`, label: t.work.breadcrumb }}
         note={row.task ? <span lang={ru(row.fallback.task)}>{row.task}</span> : undefined}
       >
         {row.liveUrl && (

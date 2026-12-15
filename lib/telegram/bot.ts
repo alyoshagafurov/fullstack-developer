@@ -134,7 +134,7 @@ function clientKeyboard(): InlineKeyboard {
   return new InlineKeyboard()
     .webApp(clientButtons.brief, `${site.url}/mini/start`)
     .row()
-    .url(clientButtons.work, `${site.url}/ru/work`)
+    .url(clientButtons.work, `${site.url}/ru#work`)
     .url(clientButtons.prices, `${site.url}/ru/prices`)
     .row()
     // The same published reviews as the site's carousel, one at a time.
@@ -450,7 +450,7 @@ async function visitorCallback(ctx: Context, chatId: string, data: string): Prom
         const cases = await getPublishedCases();
         const keyboard = new InlineKeyboard();
         for (const row of cases.slice(0, 4)) keyboard.url(row.title, `${site.url}/ru/work/${row.slug}`).row();
-        keyboard.url(clientButtons.work, `${site.url}/ru/work`);
+        keyboard.url(clientButtons.work, `${site.url}/ru#work`);
         const text = cases.length
           ? cases.slice(0, 4).map((row) => `<b>${escapeHtml(row.title)}</b>${row.client ? ` · ${escapeHtml(row.client)}` : ''}`).join('\n')
           : 'Кейсы скоро появятся здесь.';

@@ -206,8 +206,6 @@ export default async function DushanbePage() {
         title={c.work.title}
         note={c.work.note}
         items={work}
-        all={c.work.all}
-        allHref={href('/work')}
         home={c.work.home}
         homeHref={`${homeHref}#work`}
       />

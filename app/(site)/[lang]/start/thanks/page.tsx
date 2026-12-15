@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Roboto_Condensed } from 'next/font/google';
+import { display } from '@/lib/fonts';
 import { localePath } from '@/lib/i18n';
 import { getDictionary } from '@/lib/i18n/server';
 import { site } from '@/lib/content/site';
@@ -10,9 +10,6 @@ import { site } from '@/lib/content/site';
  * garnet, when to expect an answer, and the way on. No number and no code:
  * if the client wants to know how things stand, they simply write.
  */
-
-// the home page's condensed face, so the word reads like its headlines
-const display = Roboto_Condensed({ subsets: ['latin', 'cyrillic', 'cyrillic-ext'], display: 'swap' });
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getDictionary();

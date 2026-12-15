@@ -38,9 +38,6 @@ export default async function NotFound() {
               {t.common.backHome}
               <ArrowIcon className="transition-transform duration-500 group-hover:translate-x-1" />
             </Link>
-            <Link href={localePath(lang, '/work')} className="btn-line">
-              {t.common.seeWork}
-            </Link>
           </div>
           <p className="wall-note md:text-right">{t.notFound.body}</p>
         </div>

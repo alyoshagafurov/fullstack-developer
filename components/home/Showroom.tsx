@@ -39,7 +39,7 @@ const display = 'font-display font-semibold tracking-[-0.045em] text-balance';
 
 /* The one blue button. Every section that has a button has this one, and no other blue. */
 const primary = (size: 'md' | 'lg' = 'md') =>
-  `group inline-flex items-center justify-center gap-2 rounded-full bg-action font-medium text-white transition-[background-color,scale] duration-200 hover:bg-action-2 active:scale-[0.98] active:bg-action-3 ${
+  `group inline-flex items-center justify-center gap-2 rounded-full bg-action font-medium text-wall transition-[background-color,scale] duration-200 hover:bg-action-2 active:scale-[0.98] active:bg-action-3 ${
     size === 'lg' ? 'min-h-14 px-8 text-[1.0625rem]' : 'min-h-12 px-7 text-[1.0625rem]'
   }`;
 
@@ -162,7 +162,7 @@ export function Hero({
    * sits below the fold rises into place (Reveal).
    */
   return (
-    <section data-tone="dark" aria-labelledby="hero-title" className="overflow-hidden bg-black text-bone">
+    <section data-tone="dark" aria-labelledby="hero-title" className="overflow-hidden bg-wall text-bone">
       {/*
        * Phone: text first, the button inside the first screen of a 390×844
        * phone, the devices below. Desk: text on the left, devices on the right,
@@ -404,7 +404,7 @@ export function Works({
   works: ShowWork[];
 }) {
   return (
-    <section id={id} data-tone="dark" aria-labelledby="work-title" className="scroll-mt-16 bg-black py-24 text-bone md:py-36">
+    <section id={id} data-tone="dark" aria-labelledby="work-title" className="scroll-mt-16 bg-wall py-24 text-bone md:py-36">
       <div className="hall">
         <Reveal className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <h2 id="work-title" className={`${display} text-[clamp(2.75rem,6vw,5.5rem)] leading-none`}>
@@ -589,7 +589,7 @@ export function Voices({
     'grid size-12 place-items-center rounded-full bg-bone/[0.08] text-bone ring-1 ring-seam transition-[background-color,scale] duration-200 hover:bg-bone/[0.16] active:scale-95';
 
   return (
-    <section data-tone="dark" aria-labelledby="voices-title" className="bg-black py-24 text-bone md:py-36">
+    <section data-tone="dark" aria-labelledby="voices-title" className="bg-wall py-24 text-bone md:py-36">
       <div className="hall">
         <Reveal className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <h2 id="voices-title" className={`${display} text-[clamp(2.5rem,5vw,4.5rem)] leading-none`}>
@@ -761,7 +761,7 @@ export function Finale({
   avatar?: { src: string; alt: string };
 }) {
   return (
-    <section data-tone="dark" data-doors aria-labelledby="final-title" className="bg-black py-28 text-center text-bone md:py-44">
+    <section data-tone="dark" data-doors aria-labelledby="final-title" className="bg-wall py-28 text-center text-bone md:py-44">
       <div className="hall">
         <Reveal>
           {avatar && (

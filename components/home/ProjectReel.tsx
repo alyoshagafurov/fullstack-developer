@@ -26,7 +26,7 @@ export function ProjectReel({ lang, copy }: { lang: Locale; copy: Dictionary['sh
         </div>
         <video
           aria-label={copy.videoLabel}
-          className="aspect-video w-full rounded-2xl bg-black ring-1 ring-seam lg:col-span-8"
+          className="aspect-video w-full rounded-2xl bg-wall ring-1 ring-seam lg:col-span-8"
           width={960}
           height={540}
           poster="/showreel/poster.jpg"

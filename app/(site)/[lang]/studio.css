@@ -574,46 +574,6 @@ body:has(.aly26) > footer {
   font-variation-settings: 'wght' 500;
   opacity: 0.6;
 }
-.h-end {
-  width: min(34vw, 420px);
-  border: 1px solid var(--line);
-}
-.h-end a {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  gap: 20px;
-  padding: clamp(24px, 3vw, 48px);
-  transition: background 0.4s, color 0.4s;
-}
-.h-end a > span {
-  font: 800 clamp(44px, 4.6vw, 80px) / 0.86 var(--hero);
-  font-variation-settings: 'wght' 800;
-  text-transform: uppercase;
-}
-.h-end i {
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  background: var(--text);
-  color: var(--ink);
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.h-end small {
-  color: var(--muted);
-  font-size: var(--s);
-}
-.h-end a:hover {
-  background: #bde0ff12;
-}
-.h-end a:hover i {
-  transform: rotate(-45deg);
-}
 .h-bar {
   margin-top: clamp(18px, 2.4vw, 28px);
   height: 2px;

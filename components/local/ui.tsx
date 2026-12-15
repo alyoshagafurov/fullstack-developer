@@ -5,11 +5,11 @@
  * the site's stroke. Nothing here runs in the browser.
  */
 
-export const display = 'font-display font-semibold tracking-[-0.045em] text-balance';
+export const display = 'font-display font-black uppercase tracking-[-0.01em] text-balance';
 
 /* The one blue button: "start a project", and nothing else is blue. */
 export const primary = (size: 'md' | 'lg' = 'md') =>
-  `group inline-flex items-center justify-center gap-2 rounded-full bg-action font-medium text-white transition-[background-color,scale] duration-200 hover:bg-action-2 active:scale-[0.98] active:bg-action-3 ${
+  `group inline-flex items-center justify-center gap-2 rounded-full bg-action font-medium text-wall transition-[background-color,scale] duration-200 hover:bg-action-2 active:scale-[0.98] active:bg-action-3 ${
     size === 'lg' ? 'min-h-14 px-8 text-[1.0625rem]' : 'min-h-12 px-7 text-[1.0625rem]'
   }`;
 

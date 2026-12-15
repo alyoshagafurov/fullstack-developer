@@ -80,7 +80,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: '/', priority: 1, modified: latest(CONTENT_UPDATED, newestCase, pricesUpdated, reviewsUpdated), images: HOME_IMAGES },
     { path: '/dushanbe', priority: 0.9, modified: latest(priced, newestCase), images: DUSHANBE_IMAGES },
     { path: '/services', priority: 0.9, modified: priced },
-    { path: '/work', priority: 0.9, modified: latest(CONTENT_UPDATED, newestCase) },
     { path: '/prices', priority: 0.8, modified: priced },
     { path: '/about', priority: 0.7, modified: CONTENT_UPDATED, images: ABOUT_IMAGES },
     { path: '/start', priority: 0.7, modified: CONTENT_UPDATED },

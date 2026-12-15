@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
 import '../../globals.css';
+import { display } from '@/lib/fonts';
 import { SiteChrome } from '@/components/chrome/SiteChrome';
 import { Footer } from '@/components/chrome/Footer';
 import { GalleryMotion } from '@/components/museum/GalleryMotion';
@@ -35,7 +36,7 @@ export function generateStaticParams() {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#000000',
+  themeColor: '#51000e',
   colorScheme: 'light',
 };
 
@@ -84,7 +85,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   const structuredData = siteGraph({ t, priceRange: startingPrice(lang, t, await cachedPriceList(lang)) });
 
   return (
-    <html lang={lang} className={inter.variable}>
+    <html lang={lang} className={`${inter.variable} ${display.variable}`}>
       <body className="museum">
         <a
           href="#main"

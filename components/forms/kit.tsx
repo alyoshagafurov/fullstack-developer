@@ -28,7 +28,7 @@ export const tile = (on: boolean) =>
   }`;
 
 export const primary =
-  'inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-action px-8 text-[1.0625rem] font-medium text-white transition-[background-color,scale] duration-200 hover:bg-action-2 active:scale-[0.98] active:bg-action-3 disabled:opacity-40';
+  'inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-action px-8 text-[1.0625rem] font-medium text-wall transition-[background-color,scale] duration-200 hover:bg-action-2 active:scale-[0.98] active:bg-action-3 disabled:opacity-40';
 
 export const back = 'min-h-11 px-2 text-[1.0625rem] text-bone-2 underline-offset-4 transition-colors hover:text-bone hover:underline';
 

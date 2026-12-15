@@ -21,7 +21,6 @@ export async function Footer() {
   const href = (path: string) => localePath(lang, path);
 
   const halls = [
-    { href: href('/work'), label: t.nav.work },
     { href: href('/services'), label: t.nav.services },
     { href: href('/prices'), label: t.nav.prices },
     { href: href('/reviews'), label: t.nav.reviews },

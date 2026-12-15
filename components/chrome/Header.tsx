@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
@@ -72,7 +71,6 @@ export function Header({
   const href = (path: string) => localePath(lang, path);
   const items = [
     { href: href('/'), label: copy.nav.home },
-    { href: href('/work'), label: copy.nav.work },
     { href: href('/services'), label: copy.nav.services },
     { href: href('/about'), label: copy.nav.about },
     { href: href('/contacts'), label: copy.nav.contacts },
@@ -111,15 +109,10 @@ export function Header({
             onClick={() => setOpen(false)}
             className="inline-flex min-h-11 items-center px-1"
           >
-            <Image
-              src="/brand/wordmark.webp"
-              alt="aly"
-              width={663}
-              height={462}
-              priority
-              unoptimized
-              className="h-6 w-auto dark:invert"
-              draggable={false}
+            {/* the wordmark drawn in the band's text colour: garnet on blue, blue on garnet */}
+            <span
+              aria-hidden
+              className="block h-6 w-[2.15rem] bg-current [mask:url(/brand/wordmark.webp)_center/contain_no-repeat]"
             />
           </Link>
 
@@ -143,7 +136,7 @@ export function Header({
             <LangSwitch lang={lang} label={copy.header.language} />
             <Link
               href={href('/start')}
-              className="ml-1 hidden min-h-11 items-center rounded-full bg-action px-5 text-sm font-medium text-white transition-[background-color,scale] duration-200 hover:bg-action-2 active:scale-[0.97] active:bg-action-3 md:inline-flex"
+              className="ml-1 hidden min-h-11 items-center rounded-full bg-action px-5 text-sm font-medium text-wall transition-[background-color,scale] duration-200 hover:bg-action-2 active:scale-[0.97] active:bg-action-3 md:inline-flex"
             >
               {copy.getQuote}
             </Link>

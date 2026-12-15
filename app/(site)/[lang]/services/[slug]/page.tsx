@@ -95,7 +95,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 /* ------------------------------------------------------------ the bands -- */
 
-const display = 'font-display font-semibold tracking-[-0.045em] text-balance';
+const display = 'font-display font-black uppercase tracking-[-0.01em] text-balance';
 const heading = `${display} text-[clamp(2.5rem,5vw,4.5rem)] leading-[1.02]`;
 const corner = 'mt-5 max-w-sm text-[1.0625rem] leading-relaxed text-bone-2';
 
@@ -305,13 +305,7 @@ export default async function ServicePage({ params }: Params) {
                   id="cases-title"
                   title={c.casesTitle}
                   note={
-                    <>
-                      <p>{c.casesNote}</p>
-                      <Link href={href('/work')} className={`${quietLink} mt-4`}>
-                        {c.allWork}
-                        {chevron}
-                      </Link>
-                    </>
+<p>{c.casesNote}</p>
                   }
                 >
                   <ul className="border-t border-seam">
@@ -359,12 +353,6 @@ export default async function ServicePage({ params }: Params) {
                         {c.allPrices}
                         {chevron}
                       </Link>
-                      {cases.length === 0 && (
-                        <Link href={href('/work')} className={quietLink}>
-                          {c.allWork}
-                          {chevron}
-                        </Link>
-                      )}
                     </p>
                   }
                 >
@@ -440,7 +428,7 @@ export default async function ServicePage({ params }: Params) {
         </a>
       </HallHead>
 
-      {bands.map((band, i) => band.render((bands.length - 1 - i) % 2 === 0 ? 'bg-wall-2' : 'bg-black'))}
+      {bands.map((band, i) => band.render((bands.length - 1 - i) % 2 === 0 ? 'bg-wall-2' : 'bg-wall'))}
 
       <Closing lang={lang} t={t} />
     </>
