@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   motion,
   animate,
@@ -27,7 +27,8 @@ type Lang = Locale | 'tg';
 
 export type Work = {
   id: string;
-  color: string;
+  /** The site's own header colour, behind the phone's status bar. */
+  top: string;
   concept: boolean;
   year: string | null;
   href: string | null;
@@ -43,7 +44,6 @@ const links = [
   ['Instagram', 'https://instagram.com/' + contact.instagram],
 ] as const;
 const ease = [0.22, 1, 0.36, 1] as const;
-const useIsoLayout = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 function Chevron() {
   return (
@@ -69,44 +69,14 @@ function Spark() {
 }
 
 /*
- * The headline. Every line is set to the full width of the page, the way a
- * poster is. Words between asterisks are black, the rest hairline; near the
- * cursor the weights trade places, so the type breathes under the hand.
+ * The headline: small and quiet, the big thing on this screen is the work.
+ * Words between asterisks are black, the rest hairline; near the cursor the
+ * weights trade places, so the type breathes under the hand.
  */
 const LIGHT = 220,
   HEAVY = 860;
 function Poster({ lines, label, still }: { lines: string[]; label: string; still: boolean }) {
   const box = useRef<HTMLHeadingElement>(null);
-
-  // fit each line to the width, measured with every letter at its heaviest so
-  // no weight change can ever push a line past the edge
-  useIsoLayout(() => {
-    const h = box.current;
-    if (!h) return;
-    const fit = () => {
-      h.classList.add('measure');
-      const rows = [...h.querySelectorAll<HTMLElement>('.p-row')];
-      const width = h.clientWidth;
-      const sizes = rows.map((r) => {
-        r.style.fontSize = '100px';
-        return (width / r.scrollWidth) * 100;
-      });
-      // a short line may not tower over the rest
-      const least = Math.min(...sizes);
-      sizes.forEach((v, i) => (sizes[i] = Math.min(v, least * (width < 700 ? 1.6 : 1.3))));
-      // the lines together may take at most this share of the screen
-      const room = Math.max(window.innerHeight * (width < 700 ? 0.4 : 0.44), 220);
-      const total = sizes.reduce((a, b) => a + b * 0.86, 0);
-      const k = Math.min(1, room / total);
-      rows.forEach((r, i) => (r.style.fontSize = `${Math.floor(sizes[i] * k * 0.995)}px`));
-      h.classList.remove('measure');
-    };
-    fit();
-    document.fonts?.ready.then(fit);
-    const ro = new ResizeObserver(fit);
-    ro.observe(h);
-    return () => ro.disconnect();
-  }, [lines.join('|')]);
 
   // the weights follow the pointer
   useEffect(() => {
@@ -234,8 +204,28 @@ function Rail({
   );
 }
 
-/** The cover of one project: the owner's own image, or a laptop and a phone with real screens. */
+/**
+ * A screen that scrolls by itself: one tall picture of the real site moved
+ * inside the glass by CSS (see .c-scroll), only while the card is in view.
+ */
+function Screen({ id, size, alt }: { id: string; size: 'desktop' | 'phone'; alt: string }) {
+  return (
+    <div className="c-screen">
+      <picture>
+        {/* no laptop on a phone (studio.css), so its picture is not fetched there */}
+        {size === 'desktop' && (
+          <source media="(max-width: 700px)" srcSet="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />
+        )}
+        <img className="c-scroll" src={`/cases/long/${id}-${size}.webp`} alt={alt} loading="lazy" decoding="async" />
+      </picture>
+    </div>
+  );
+}
+
+/** The cover of one project: the owner's own image, or a laptop and a phone with the live site on them. */
 function Cover({ work, title }: { work: Work; title: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  const seen = useInView(box, { amount: 0.35 });
   const { desktop, mobile } = work.cover;
   if (desktop || mobile) {
     return (
@@ -246,12 +236,15 @@ function Cover({ work, title }: { work: Work; title: string }) {
     );
   }
   return (
-    <div className="c-devices">
+    <div ref={box} className={'c-devices' + (seen ? ' play' : '')} style={{ '--top': work.top } as React.CSSProperties}>
       <div className="c-laptop">
-        <img src={`/cases/top/${work.id}-desktop.webp`} alt={title} width={1200} height={750} loading="lazy" />
+        <div className="c-lid">
+          <Screen id={work.id} size="desktop" alt={title} />
+        </div>
+        <div className="c-base" />
       </div>
       <div className="c-phone">
-        <img src={`/cases/top/${work.id}-phone.webp`} alt="" width={420} height={880} loading="lazy" />
+        <Screen id={work.id} size="phone" alt="" />
       </div>
     </div>
   );
@@ -277,51 +270,13 @@ function Count({ to, still }: { to: number; still: boolean }) {
   return <span ref={ref}>{to}</span>;
 }
 
-type Need = { id: string; name: string; price: string; note: string };
-
-/** «What do you need?»: four big rows; the open one shows its price and the way to the form. */
-function Needs({ items, start, cta }: { items: Need[]; start: string; cta: string }) {
-  const [open, setOpen] = useState(items[0].id);
-  return (
-    <ul className="q-list">
-      {items.map((n) => {
-        const on = open === n.id;
-        return (
-          <li key={n.id} className={on ? 'on' : undefined}>
-            <button
-              type="button"
-              aria-expanded={on}
-              aria-controls={'need-' + n.id}
-              onClick={() => setOpen(n.id)}
-              onPointerEnter={(e) => e.pointerType === 'mouse' && setOpen(n.id)}
-            >
-              <span className="q-name">{n.name}</span>
-              <span className="q-price">{n.price}</span>
-            </button>
-            <div className="q-more" id={'need-' + n.id}>
-              <div>
-                <p>{n.note}</p>
-                <a className="q-cta" href={start} tabIndex={on ? 0 : -1}>
-                  {cta}
-                  <Arrow />
-                </a>
-              </div>
-            </div>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
 export function Studio({ locale, fonts, works, reviews, brief }: Props) {
   const [lang, setLang] = useState<Lang>(locale);
   const t = (r: string, e: string, g: string) => (lang === 'ru' ? r : lang === 'tg' ? g : e);
   const [menu, setMenu] = useState(false),
     [languages, setLanguages] = useState(false),
     [stuck, setStuck] = useState(false),
-    [label, setLabel] = useState<string | null>(null),
-    [narrow, setNarrow] = useState(false);
+    [label, setLabel] = useState<string | null>(null);
   const reduced = !!useReducedMotion();
   const ask = useRef<HTMLDialogElement>(null);
   const [asking, setAsking] = useState(false);
@@ -344,17 +299,12 @@ export function Studio({ locale, fonts, works, reviews, brief }: Props) {
       }
     };
     if (new URLSearchParams(location.search).get('ui') === 'tg') setLang('tg');
-    const phone = matchMedia('(max-width: 700px)');
-    const size = () => setNarrow(phone.matches);
-    size();
-    phone.addEventListener('change', size);
     check();
     window.addEventListener('scroll', check, { passive: true });
     window.addEventListener('keydown', key);
     return () => {
       window.removeEventListener('scroll', check);
       window.removeEventListener('keydown', key);
-      phone.removeEventListener('change', size);
     };
   }, []);
 
@@ -367,17 +317,11 @@ export function Studio({ locale, fonts, works, reviews, brief }: Props) {
     ['#about', t('Обо мне', 'About', 'Дар бораи ман')],
     ['#contact', t('Контакты', 'Contact', 'Тамос')],
   ];
-  // three long lines on a wide screen, five short ones on a phone
-  const lines = narrow
-    ? lang === 'ru'
-      ? ['Делаю *сайты*,', '*магазины*', 'и *боты*, которые', '*работают*', 'на вас.']
-      : lang === 'tg'
-        ? ['Месозам', '*сомонаҳо*,', '*мағозаҳо* ва *ботҳо*,', 'ки барои шумо', '*кор* мекунанд.']
-        : ['I build', '*websites*,', '*stores* and *bots*', 'that *work*', 'for you.']
-    : lang === 'ru'
+  const lines =
+    lang === 'ru'
       ? ['Делаю *сайты*, *магазины*', 'и *боты*, которые', '*работают* на вас.']
       : lang === 'tg'
-        ? ['Месозам *сомонаҳо*, *мағозаҳо*', 'ва *ботҳо*, ки барои', 'шумо *кор* мекунанд.']
+        ? ['Месозам *сомонаҳо*,', '*мағозаҳо* ва *ботҳо*,', 'ки барои шумо', '*кор* мекунанд.']
         : ['I build *websites*, *stores*', 'and *bots* that', '*work* for you.'];
   const kinds: Record<string, [string, string]> = {
     autoshine: ['AutoShine', t('Магазин автокосметики', 'Car care store', 'Мағозаи автокосметика')],
@@ -404,13 +348,6 @@ export function Studio({ locale, fonts, works, reviews, brief }: Props) {
     [<Count to={3} still={reduced} />, t('языка: русский, таджикский, английский', 'languages: Russian, Tajik, English', 'забон: русӣ, тоҷикӣ, англисӣ')],
     ['2–3', t('дня до бесплатного черновика', 'days to a free draft', 'рӯз то тарҳи ройгон')],
     [<><Count to={50} still={reduced} />%</>, t('предоплата — только если черновик понравился', 'upfront — only if you like the draft', 'пешпардохт — танҳо агар тарҳ писанд ояд')],
-  ];
-  const draft = t('Черновик за 2–3 дня — бесплатно.', 'A draft in 2–3 days, free.', 'Тарҳ дар 2–3 рӯз — ройгон.');
-  const needs: Need[] = [
-    { id: 'site', name: t('Сайт', 'Website', 'Сомона'), price: t('от $320', 'from $320', 'аз $320'), note: draft },
-    { id: 'store', name: t('Магазин', 'Store', 'Мағоза'), price: t('от $540', 'from $540', 'аз $540'), note: draft },
-    { id: 'bot', name: t('Бот', 'Bot', 'Бот'), price: t('от $160', 'from $160', 'аз $160'), note: draft },
-    { id: 'crm', name: 'CRM', price: t('от $700', 'from $700', 'аз $700'), note: draft },
   ];
   const faq = [
     [
@@ -498,7 +435,7 @@ export function Studio({ locale, fonts, works, reviews, brief }: Props) {
       <header className={'s-nav' + (stuck || menu ? ' solid' : '')}>
         <div className="s-wrap">
           <a href="#top" className="s-logo" aria-label="aly" onClick={() => setMenu(false)}>
-            <Logo priority className="invert" />
+            <Logo priority />
           </a>
           <nav id="s-menu" className={menu ? 'open' : ''} aria-label={t('Разделы', 'Sections', 'Бахшҳо')}>
             {nav.map(([href, title]) => (
@@ -533,7 +470,7 @@ export function Studio({ locale, fonts, works, reviews, brief }: Props) {
             <a className="s-btn" href={start} aria-label={discuss}>
               <span className="long">{discuss}</span>
               <span className="short" aria-hidden>
-                {t('Обсудить', 'Let’s talk', 'Муҳокима')}
+                {t('Заявка', 'Request', 'Дархост')}
               </span>
             </a>
             <button
@@ -553,37 +490,35 @@ export function Studio({ locale, fonts, works, reviews, brief }: Props) {
         <section className="p-hero">
           <div className="s-wrap p-stage">
             <Poster lines={lines} label={lines.join(' ').replace(/\*/g, '')} still={reduced} />
-            <div className="p-foot">
-              <a href="#work" className="p-fan" aria-label={t('Смотреть работы', 'See the work', 'Дидани корҳо')}>
-                {works.map((w, i) => (
-                  <span key={w.id} className="p-shot" style={{ '--i': i, '--n': works.length } as React.CSSProperties}>
-                    <picture>
-                      <source media="(max-width: 700px)" srcSet={`/cases/top/${w.id}-phone.webp`} />
-                      <img src={`/cases/top/${w.id}-desktop.webp`} alt="" width={1200} height={750} />
-                    </picture>
-                  </span>
-                ))}
-                <span className="p-fan-tag">
-                  {t('Работы', 'Work', 'Корҳо')} <b>{works.length}</b>
-                  <Arrow />
+            <a href="#work" className="p-fan" aria-label={t('Смотреть работы', 'See the work', 'Дидани корҳо')}>
+              {works.map((w, i) => (
+                <span key={w.id} className="p-shot" style={{ '--i': i, '--n': works.length } as React.CSSProperties}>
+                  <picture>
+                    <source media="(max-width: 900px)" srcSet={`/cases/top/${w.id}-phone.webp`} />
+                    <img src={`/cases/top/${w.id}-desktop.webp`} alt="" width={1200} height={750} />
+                  </picture>
                 </span>
-              </a>
-              <a href="#about" className="p-who">
-                <span className="a-avatar">
-                  <img alt="" src="/me/blue-street.webp" width={44} height={44} />
-                </span>
-                <span>
-                  <b>{t('Алишер Гафуров', 'Alisher Gafurov', 'Алишер Ғафуров')}</b>
-                  {t('Открыт для проектов · Душанбе', 'Available for projects · Dushanbe', 'Лоиҳа қабул мекунам · Душанбе')}
-                </span>
-              </a>
-              <a className="p-cta" href={start}>
-                <span>{discuss}</span>
-                <i>
-                  <Arrow />
-                </i>
-              </a>
-            </div>
+              ))}
+              <span className="p-fan-tag">
+                {t('Работы', 'Work', 'Корҳо')} <b>{works.length}</b>
+                <Arrow />
+              </span>
+            </a>
+            <a href="#about" className="p-who">
+              <span className="a-avatar">
+                <img alt="" src="/me/blue-street.webp" width={44} height={44} />
+              </span>
+              <span>
+                <b>{t('Алишер Гафуров', 'Alisher Gafurov', 'Алишер Ғафуров')}</b>
+                {t('Открыт для проектов · Душанбе', 'Available for projects · Dushanbe', 'Лоиҳа қабул мекунам · Душанбе')}
+              </span>
+            </a>
+            <a className="p-cta" href={start}>
+              <span>{discuss}</span>
+              <i>
+                <Arrow />
+              </i>
+            </a>
           </div>
         </section>
 
@@ -666,14 +601,6 @@ export function Studio({ locale, fonts, works, reviews, brief }: Props) {
               </motion.div>
             ))}
           </div>
-        </section>
-
-        <section className="s-wrap q-sec" aria-labelledby="need-title">
-          <motion.div className="q-head" {...rise}>
-            <h2 id="need-title">{t('Что вам нужно?', 'What do you need?', 'Ба шумо чӣ лозим?')}</h2>
-            <p>{t('Цены — стартовые. Наведите или нажмите.', 'Starting prices. Hover or tap.', 'Нархҳои ибтидоӣ. Пахш кунед.')}</p>
-          </motion.div>
-          <Needs items={needs} start={start} cta={discuss} />
         </section>
 
         <section id="about" className="a-sec">
@@ -765,7 +692,7 @@ export function Studio({ locale, fonts, works, reviews, brief }: Props) {
           if (e.target === ask.current) ask.current?.close();
         }}
       >
-        <div className="b-sheet" data-tone="blue">
+        <div className="b-sheet" data-tone="light">
           <button type="button" className="b-close" onClick={() => ask.current?.close()} aria-label={t('Закрыть', 'Close', 'Пӯшидан')}>
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden>
               <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />

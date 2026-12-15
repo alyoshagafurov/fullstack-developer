@@ -29,7 +29,7 @@ export function ServiceGrid({ lang, cards }: { lang: Locale; cards: ServiceCard[
             )}
             <h2 className="text-2xl font-semibold tracking-tight text-bone">{card.title}</h2>
             <p className="mt-2 mb-5 text-bone-2">{card.line}</p>
-            {card.price && <p className="mt-auto font-medium text-bone">{card.price}</p>}
+            {card.price && <p className="mt-auto font-medium text-(--price)">{card.price}</p>}
           </Link>
         ))}
       </div>

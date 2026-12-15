@@ -163,7 +163,7 @@ export function LocalServices({
   pricesHref: string;
 }) {
   return (
-    <section id="services" data-tone="dark" aria-labelledby="services-title" className="scroll-mt-16 bg-wall-2 py-24 text-bone md:py-36">
+    <section id="services" data-tone="light" aria-labelledby="services-title" className="scroll-mt-16 bg-wall py-24 text-bone md:py-36">
       <div className="hall grid gap-10 md:grid-cols-12 md:gap-12">
         <div data-fade className="md:col-span-4">
           <h2 id="services-title" className={`${display} text-[clamp(2.5rem,5vw,4.5rem)] leading-[1.02]`}>
@@ -196,7 +196,7 @@ export function LocalServices({
                       {row.title}
                     </Link>
                   </h3>
-                  <span className="text-right text-[1.0625rem] text-bone tabular-nums md:text-lg">{row.price}</span>
+                  <span className="text-right text-[1.0625rem] font-medium text-(--price) tabular-nums md:text-lg">{row.price}</span>
                   <p className="col-span-2 max-w-[48ch] text-[0.9375rem] leading-snug text-bone-2">{row.tagline}</p>
                   {row.term && (
                     <p className="col-span-2 text-[0.875rem] text-bone-3">
@@ -305,7 +305,7 @@ export function LocalWork({
  */
 export function LocalFaq({ title, note, faq }: { title: string; note: string; faq: readonly { q: string; a: string }[] }) {
   return (
-    <section data-tone="dark" aria-labelledby="faq-title" className="bg-wall-2 py-24 text-bone md:py-36">
+    <section data-tone="light" aria-labelledby="faq-title" className="bg-wall py-24 text-bone md:py-36">
       <div className="hall grid gap-10 md:grid-cols-12 md:gap-12">
         <div data-fade className="md:col-span-4">
           <h2 id="faq-title" className={`${display} text-[clamp(2.5rem,5vw,4.5rem)] leading-[1.02]`}>

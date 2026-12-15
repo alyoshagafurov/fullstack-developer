@@ -79,7 +79,7 @@ export function StickyCta({
       <Link
         href={localePath(lang, '/start')}
         // the ring is white and inset, inside the fill: it has to show over a black band and a white page alike
-        className="pointer-events-auto flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-action px-6 text-base font-medium text-wall ring-1 ring-[#bde0ff]/40 shadow-[0_10px_30px_-12px_rgb(0_0_0/0.45)] transition-[background-color,scale] duration-200 hover:bg-action-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white active:scale-[0.98] active:bg-action-3 md:hidden"
+        className="pointer-events-auto flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-action px-6 text-base font-medium text-wall ring-1 ring-white/40 shadow-[0_10px_30px_-12px_rgb(0_0_0/0.45)] transition-[background-color,scale] duration-200 hover:bg-action-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white active:scale-[0.98] active:bg-action-3 md:hidden"
       >
         {label}
         <ArrowIcon />
@@ -89,7 +89,7 @@ export function StickyCta({
         target="_blank"
         rel="noopener noreferrer"
         aria-label={whatsappLabel}
-        className="pointer-events-auto flex size-12 shrink-0 items-center justify-center rounded-full bg-[#51000e]/90 text-[#bde0ff]/85 shadow-[0_10px_30px_-12px_rgb(0_0_0/0.5)] ring-1 ring-[#bde0ff]/20 backdrop-blur-md transition-[background-color,color,scale,translate] duration-200 hover:-translate-y-px hover:bg-[#3c000a] hover:text-[#bde0ff] focus-visible:outline-offset-[-4px] focus-visible:outline-white active:scale-95"
+        className="pointer-events-auto flex size-12 shrink-0 items-center justify-center rounded-full bg-black/90 text-white/90 shadow-[0_10px_30px_-12px_rgb(0_0_0/0.5)] ring-1 ring-white/25 backdrop-blur-md transition-[background-color,color,scale,translate] duration-200 hover:-translate-y-px hover:bg-black hover:text-white focus-visible:outline-offset-[-4px] focus-visible:outline-white active:scale-95"
       >
         <WhatsAppIcon className="size-[1.375rem]" />
       </a>

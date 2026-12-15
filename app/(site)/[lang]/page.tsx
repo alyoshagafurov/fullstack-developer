@@ -25,20 +25,21 @@ export const revalidate = 300;
 
 /*
  * The projects on the home page, in this order: real clients first, the
- * concept last. `id` names the files: the screenshots in public/cases/top/
+ * concept last. `id` names the files: the first screens in public/cases/top/
  * and, once the owner adds them, the covers in public/covers/:
  *
  *   public/covers/<id>-desktop.webp   2880 × 1620 (16:9), wide screens
  *   public/covers/<id>-mobile.webp    1080 × 1350 (4:5), phones
  *
  * A project with covers shows them; one without gets a laptop and a phone
- * with its screenshots on its own calm colour.
+ * whose screens scroll through the tall pictures in public/cases/long/.
+ * `top` is the colour of the site's own header, behind the phone's status bar.
  */
 const WORKS = [
-  { id: 'autoshine', caseSlug: 'autoshine-store', site: 'https://autoshine-production.up.railway.app', color: '#c9d3df' },
-  { id: 'arusdomod', caseSlug: 'arusdomod-shop', site: 'https://arusdomod.shop', color: '#a9c4b8' },
-  { id: 'mimi', caseSlug: null, site: 'https://www.mimitj.agency', color: '#cbc4e4' },
-  { id: 'forma', caseSlug: null, site: 'https://forma-showroom-nu.vercel.app/', color: '#bcc1a6', concept: true },
+  { id: 'autoshine', caseSlug: 'autoshine-store', site: 'https://autoshine-production.up.railway.app', top: '#ffffff' },
+  { id: 'arusdomod', caseSlug: 'arusdomod-shop', site: 'https://arusdomod.shop', top: '#0b1413' },
+  { id: 'mimi', caseSlug: null, site: 'https://www.mimitj.agency', top: '#0b0711' },
+  { id: 'forma', caseSlug: null, site: 'https://forma-showroom-nu.vercel.app/', top: '#b3b89d', concept: true },
 ] as const;
 
 const cover = (id: string, size: 'desktop' | 'mobile') =>
@@ -51,7 +52,7 @@ export default async function HomePage() {
     const published = w.caseSlug ? cases.find((c) => c.slug === w.caseSlug) : undefined;
     return {
       id: w.id,
-      color: w.color,
+      top: w.top,
       concept: 'concept' in w,
       year: published?.year || null,
       // a case page when there is one, otherwise the live site in a new tab

@@ -99,13 +99,13 @@ const display = 'font-display font-black uppercase tracking-[-0.01em] text-balan
 const heading = `${display} text-[clamp(2.5rem,5vw,4.5rem)] leading-[1.02]`;
 const corner = 'mt-5 max-w-sm text-[1.0625rem] leading-relaxed text-bone-2';
 
-/** A dark band: black or graphite, one heading, read by the header as dark. */
-function Band({ id, bg, label, children }: { id: string; bg: string; label?: string; children: ReactNode }) {
+/** A black or a cream band with one heading; the header follows its tone. */
+function Band({ id, bg, label, children }: { id: string; bg: 'light' | 'dark'; label?: string; children: ReactNode }) {
   return (
     <section
-      data-tone="dark"
+      data-tone={bg === 'light' ? 'light' : 'dark'}
       {...(label ? { 'aria-label': label } : { 'aria-labelledby': id })}
-      className={`${bg} py-24 text-bone md:py-36`}
+      className="bg-wall py-24 text-bone md:py-36"
     >
       {children}
     </section>
@@ -208,7 +208,7 @@ export default async function ServicePage({ params }: Params) {
   );
 
   /* The bands in reading order. Their colours alternate back from the closing, which is black. */
-  const bands: { key: string; render: (bg: string) => ReactNode }[] = [
+  const bands: { key: string; render: (bg: 'light' | 'dark') => ReactNode }[] = [
     {
       key: 'get',
       render: (bg) => (
@@ -231,7 +231,7 @@ export default async function ServicePage({ params }: Params) {
       render: (bg) => (
         <Band key="price" id="price" bg={bg} label={labels.budget}>
           <div className="hall flex flex-col gap-10 md:flex-row md:items-end md:justify-between">
-            <p data-fade className={`${display} text-[clamp(3rem,9vw,9rem)] leading-[0.95]`}>
+            <p data-fade className={`${display} text-[clamp(3rem,9vw,9rem)] leading-[0.95] text-(--price)`}>
               {figure}
             </p>
             <p className="wall-note md:text-right">
@@ -246,7 +246,7 @@ export default async function ServicePage({ params }: Params) {
       ? [
           {
             key: 'process',
-            render: (bg: string) => (
+            render: (bg: 'light' | 'dark') => (
               <Band key="process" id="process-title" bg={bg}>
                 <Split
                   id="process-title"
@@ -275,7 +275,7 @@ export default async function ServicePage({ params }: Params) {
           },
           {
             key: 'terms',
-            render: (bg: string) => (
+            render: (bg: 'light' | 'dark') => (
               <Band key="terms" id="terms-title" bg={bg}>
                 <Split id="terms-title" title={c.termsTitle}>
                   <dl className="border-t border-seam">
@@ -299,7 +299,7 @@ export default async function ServicePage({ params }: Params) {
       ? [
           {
             key: 'cases',
-            render: (bg: string) => (
+            render: (bg: 'light' | 'dark') => (
               <Band key="cases" id="cases-title" bg={bg}>
                 <Split
                   id="cases-title"
@@ -338,7 +338,7 @@ export default async function ServicePage({ params }: Params) {
       ? [
           {
             key: 'related',
-            render: (bg: string) => (
+            render: (bg: 'light' | 'dark') => (
               <Band key="related" id="related-title" bg={bg}>
                 <Split
                   id="related-title"
@@ -366,7 +366,7 @@ export default async function ServicePage({ params }: Params) {
                           <span className="font-display text-[clamp(1.25rem,2vw,1.75rem)] leading-tight font-semibold tracking-[-0.02em] decoration-1 underline-offset-[0.2em] group-hover:underline">
                             {row.title}
                           </span>
-                          <span className="text-right text-[1.0625rem] text-bone tabular-nums md:text-lg">
+                          <span className="text-right text-[1.0625rem] font-medium text-(--price) tabular-nums md:text-lg">
                             {price(row.price) ?? t.common.priceOnRequest}
                           </span>
                           {row.term && <span className="col-span-2 text-[0.875rem] text-bone-3">{row.term}</span>}
@@ -384,7 +384,7 @@ export default async function ServicePage({ params }: Params) {
       ? [
           {
             key: 'faq',
-            render: (bg: string) => (
+            render: (bg: 'light' | 'dark') => (
               <Band key="faq" id="faq-title" bg={bg}>
                 <Split id="faq-title" title={c.faqTitle} note={<p>{c.faqNote(t)}</p>}>
                   <div className="border-t border-seam">
@@ -428,7 +428,7 @@ export default async function ServicePage({ params }: Params) {
         </a>
       </HallHead>
 
-      {bands.map((band, i) => band.render((bands.length - 1 - i) % 2 === 0 ? 'bg-wall-2' : 'bg-wall'))}
+      {bands.map((band, i) => band.render((bands.length - 1 - i) % 2 === 0 ? 'light' : 'dark'))}
 
       <Closing lang={lang} t={t} />
     </>

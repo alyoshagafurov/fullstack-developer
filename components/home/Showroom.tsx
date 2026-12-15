@@ -35,7 +35,7 @@ function Reveal({ children, delay = 0, className }: { children: React.ReactNode;
   );
 }
 
-const display = 'font-display font-semibold tracking-[-0.045em] text-balance';
+const display = 'font-display font-black uppercase tracking-[-0.01em] text-balance';
 
 /* The one blue button. Every section that has a button has this one, and no other blue. */
 const primary = (size: 'md' | 'lg' = 'md') =>
@@ -713,7 +713,7 @@ export function Prices({
                   <span className="font-display text-[clamp(1.25rem,2vw,1.75rem)] leading-tight font-semibold tracking-[-0.02em] decoration-1 underline-offset-[0.2em] group-hover:underline">
                     {row.title}
                   </span>
-                  <span className="text-right text-[1.0625rem] text-bone tabular-nums md:text-lg">{row.price}</span>
+                  <span className="text-right text-[1.0625rem] font-medium text-(--price) tabular-nums md:text-lg">{row.price}</span>
                   {row.term && <span className="col-span-2 text-[0.875rem] text-bone-3">{row.term}</span>}
                 </Link>
               </li>
@@ -774,7 +774,7 @@ export function Finale({
               className="mx-auto mb-8 size-20 rounded-full object-cover ring-1 ring-white/15 md:size-24"
             />
           )}
-          <h2 id="final-title" className={`${display} mx-auto max-w-[17ch] text-[clamp(2.25rem,5.6vw,5.5rem)] leading-[1.02]`}>
+          <h2 id="final-title" className={`${display} mx-auto max-w-[17ch] text-[clamp(2.5rem,6.4vw,6.5rem)] leading-[1.02]`}>
             {title}
           </h2>
           <p className="mx-auto mt-6 max-w-xl text-[clamp(1.0625rem,1.6vw,1.375rem)] leading-relaxed text-bone-2">{sub}</p>

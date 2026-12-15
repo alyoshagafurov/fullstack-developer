@@ -6,8 +6,8 @@ import { getDictionary } from '@/lib/i18n/server';
 import { site } from '@/lib/content/site';
 
 /*
- * After the request, in the home page's two colours: one large word on
- * garnet, when to expect an answer, and the way on. No number and no code:
+ * After the request, in the site's colours: one large black word on
+ * cream, when to expect an answer, and the way on. No number and no code:
  * if the client wants to know how things stand, they simply write.
  */
 
@@ -38,11 +38,11 @@ export default async function ThanksPage() {
   ] as const;
 
   return (
-    <section data-tone="garnet" className="relative isolate min-h-[100svh] overflow-hidden bg-[#51000e] text-[#bde0ff]">
+    <section data-tone="light" className="relative isolate min-h-[100svh] overflow-hidden bg-wall text-bone">
       <div className="hall flex min-h-[100svh] flex-col justify-end pt-32 pb-14 md:pb-20">
         <span
           aria-hidden
-          className="mb-8 grid size-16 place-items-center rounded-full bg-[#bde0ff] text-[#51000e] motion-safe:animate-[pop_0.7s_cubic-bezier(0.22,1,0.36,1)_both] md:size-20"
+          className="mb-8 grid size-16 place-items-center rounded-full bg-action text-wall motion-safe:animate-[pop_0.7s_cubic-bezier(0.22,1,0.36,1)_both] md:size-20"
         >
           <svg viewBox="0 0 24 24" className="size-8 md:size-10" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M5 12.5 10 17l9-10" />
@@ -54,22 +54,22 @@ export default async function ThanksPage() {
         >
           {done.ready}
         </h1>
-        <p className="mt-6 max-w-[28ch] text-[clamp(1.25rem,2.2vw,2rem)] leading-snug text-[#bde0ffd9]">{done.personal}</p>
+        <p className="mt-6 max-w-[28ch] text-[clamp(1.25rem,2.2vw,2rem)] leading-snug text-bone-2">{done.personal}</p>
 
-        <div className="mt-12 flex flex-col gap-6 border-t border-[#bde0ff2e] pt-8 md:flex-row md:items-center md:justify-between">
+        <div className="mt-12 flex flex-col gap-6 border-t border-seam pt-8 md:flex-row md:items-center md:justify-between">
           <Link
             href={`${localePath(lang, '/')}#work`}
-            className="group inline-flex items-center justify-between gap-4 rounded-full bg-[#bde0ff] py-2 pr-2 pl-7 font-medium text-[#51000e] md:justify-start"
+            className="group inline-flex items-center justify-between gap-4 rounded-full bg-action py-2 pr-2 pl-7 font-medium text-wall md:justify-start"
           >
             {done.work}
-            <i className="grid size-12 place-items-center rounded-full bg-[#51000e] text-[#bde0ff] transition-transform duration-500 group-hover:-rotate-45">
+            <i className="grid size-12 place-items-center rounded-full bg-white text-[#660c0f] transition-transform duration-500 group-hover:-rotate-45">
               <Arrow />
             </i>
           </Link>
           <div className="flex flex-wrap gap-2.5">
             <Link
               href={localePath(lang, '/prices')}
-              className="inline-flex min-h-12 items-center rounded-full border border-[#bde0ff4d] px-5 text-sm transition-colors hover:bg-[#bde0ff] hover:text-[#51000e]"
+              className="inline-flex min-h-12 items-center rounded-full border border-seam-2 px-5 text-sm transition-colors hover:bg-bone hover:text-wall"
             >
               {done.prices}
             </Link>
@@ -79,7 +79,7 @@ export default async function ThanksPage() {
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[#bde0ff4d] px-5 text-sm transition-colors hover:bg-[#bde0ff] hover:text-[#51000e]"
+                className="inline-flex min-h-12 items-center gap-2 rounded-full border border-seam-2 px-5 text-sm transition-colors hover:bg-bone hover:text-wall"
               >
                 {name}
                 <Arrow external />

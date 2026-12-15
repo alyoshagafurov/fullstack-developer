@@ -114,7 +114,7 @@ export default async function ServicesPage() {
 
               <div className="lg:col-span-4 lg:text-right">
                 <p className="wall-note lg:ml-auto">{localizeService(lead, t).tagline}</p>
-                <p className="mt-5 text-sm text-bone">
+                <p className="mt-5 text-base font-medium text-(--price)">
                   {[price(lead.price), lead.term].filter(Boolean).join(' · ')}
                 </p>
                 <div className="mt-8 flex flex-wrap gap-3 lg:justify-end">

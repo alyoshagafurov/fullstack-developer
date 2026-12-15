@@ -45,19 +45,19 @@ export function Header({
   const panel = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const reduce = useReducedMotion();
-  const [under, setUnder] = useState<'light' | 'dark' | 'brand' | 'stage' | 'garnet'>('light');
+  const [under, setUnder] = useState<'light' | 'dark' | 'brand' | 'stage'>('light');
   const [moved, setMoved] = useState(false);
 
   useEffect(() => {
     const check = () => {
       setMoved(window.scrollY > 12);
       const probe = 28;
-      const hit = Array.from(document.querySelectorAll<HTMLElement>('main section[data-tone]')).find((el) => {
+      const hit = Array.from(document.querySelectorAll<HTMLElement>('main section[data-tone], footer[data-tone]')).find((el) => {
         const box = el.getBoundingClientRect();
         return box.top <= probe && box.bottom >= probe;
       });
       const tone = hit?.dataset.tone;
-      setUnder(tone === 'dark' || tone === 'brand' || tone === 'stage' || tone === 'garnet' ? tone : 'light');
+      setUnder(tone === 'dark' || tone === 'brand' || tone === 'stage' ? tone : 'light');
     };
     check();
     window.addEventListener('scroll', check, { passive: true });
@@ -109,7 +109,7 @@ export function Header({
             onClick={() => setOpen(false)}
             className="inline-flex min-h-11 items-center px-1"
           >
-            {/* the wordmark drawn in the band's text colour: garnet on blue, blue on garnet */}
+            {/* the wordmark drawn in the band's text colour: black on cream, white on black */}
             <span
               aria-hidden
               className="block h-6 w-[2.15rem] bg-current [mask:url(/brand/wordmark.webp)_center/contain_no-repeat]"
