@@ -764,6 +764,13 @@ body:has(.aly26) > footer {
   background: var(--top, #fff);
   isolation: isolate;
 }
+/* no top of its own: it starts where the tall picture does, under the status bar */
+.c-first {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: auto;
+}
 .c-scroll {
   display: block;
   width: 100%;
@@ -785,7 +792,7 @@ body:has(.aly26) > footer {
   animation-duration: 28s;
   animation-delay: 1.2s;
 }
-.play .c-scroll {
+.play .ready .c-scroll {
   animation-play-state: running;
 }
 @keyframes c-scroll {

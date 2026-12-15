@@ -207,16 +207,33 @@ function Rail({
 /**
  * A screen that scrolls by itself: one tall picture of the real site moved
  * inside the glass by CSS (see .c-scroll), only while the card is in view.
+ * Its first screen, a small file, lies underneath, so the glass is never
+ * empty on a slow connection; the scroll starts once the tall one is here.
  */
 function Screen({ id, size, alt }: { id: string; size: 'desktop' | 'phone'; alt: string }) {
+  const tall = useRef<HTMLImageElement>(null);
+  const [ready, setReady] = useState(false);
+  // a cached picture can finish before React is there to hear it
+  useEffect(() => {
+    if (tall.current?.complete && tall.current.naturalHeight > 1) setReady(true);
+  }, []);
   return (
-    <div className="c-screen">
+    <div className={'c-screen' + (ready ? ' ready' : '')}>
+      <img className="c-first" src={`/cases/top/${id}-${size}.webp`} alt="" loading="lazy" decoding="async" />
       <picture>
         {/* no laptop on a phone (studio.css), so its picture is not fetched there */}
         {size === 'desktop' && (
           <source media="(max-width: 700px)" srcSet="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />
         )}
-        <img className="c-scroll" src={`/cases/long/${id}-${size}.webp`} alt={alt} loading="lazy" decoding="async" />
+        <img
+          ref={tall}
+          className="c-scroll"
+          src={`/cases/long/${id}-${size}.webp`}
+          alt={alt}
+          loading="lazy"
+          decoding="async"
+          onLoad={() => setReady(true)}
+        />
       </picture>
     </div>
   );
