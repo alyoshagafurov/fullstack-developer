@@ -293,7 +293,8 @@ export function Studio({ locale, fonts, works, reviews, brief }: Props) {
   const [menu, setMenu] = useState(false),
     [languages, setLanguages] = useState(false),
     [stuck, setStuck] = useState(false),
-    [label, setLabel] = useState<string | null>(null);
+    [label, setLabel] = useState<string | null>(null),
+    [pin, setPin] = useState<'open' | 'dot' | 'gone'>('open');
   const reduced = !!useReducedMotion();
   const ask = useRef<HTMLDialogElement>(null);
   const [asking, setAsking] = useState(false);
@@ -308,7 +309,18 @@ export function Studio({ locale, fonts, works, reviews, brief }: Props) {
   const flow = useTransform(useSpring(useVelocity(scrollY), { damping: 50, stiffness: 300 }), (v) => v / 600);
 
   useEffect(() => {
-    const check = () => setStuck(window.scrollY > 40);
+    const check = () => {
+      setStuck(window.scrollY > 40);
+      // the phone's pinned button: open on the first screen, at the numbers and at
+      // the questions; a circle in between; away once the last screen brings its own
+      const middle = window.innerHeight / 2;
+      const at = (q: string) => {
+        const r = document.querySelector(q)?.getBoundingClientRect();
+        return !!r && r.top < middle && r.bottom > middle;
+      };
+      const last = document.querySelector('.z-sec')?.getBoundingClientRect().top ?? Infinity;
+      setPin(last < window.innerHeight * 0.7 ? 'gone' : window.scrollY < 60 || at('.n-sec') || at('.f-sec') ? 'open' : 'dot');
+    };
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setMenu(false);
@@ -530,7 +542,7 @@ export function Studio({ locale, fonts, works, reviews, brief }: Props) {
                 {t('Открыт для проектов · Душанбе', 'Available for projects · Dushanbe', 'Лоиҳа қабул мекунам · Душанбе')}
               </span>
             </a>
-            <a className="p-cta" href={start}>
+            <a className="p-cta" data-pin={pin} href={start} aria-label={discuss}>
               <span>{discuss}</span>
               <i>
                 <Arrow />

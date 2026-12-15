@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -37,6 +37,7 @@ export function scrollPageTo(top: number) {
 
 export function GalleryMotion() {
   const pathname = usePathname();
+  const shown = useRef(pathname);
 
   // Smooth scroll for wheels and trackpads only; touch keeps its native feel.
   useEffect(() => {
@@ -54,7 +55,10 @@ export function GalleryMotion() {
   }, []);
 
   useEffect(() => {
-    lenis?.scrollTo(0, { immediate: true });
+    // To the top on a new page only: on the first one the reader may have
+    // scrolled already, while this script was still on its way.
+    if (shown.current !== pathname && !window.location.hash) lenis?.scrollTo(0, { immediate: true });
+    shown.current = pathname;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const cleanups: Array<() => void> = [];
 
