@@ -6,6 +6,9 @@ import { getPublishedCases, getTestimonials } from '@/lib/cases';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { Studio, type Work } from '@/components/home/Studio';
 import { tajik } from '@/lib/content/brief-tg';
+import { priceFormatter } from '@/lib/price-display';
+import { lowerFirst } from '@/lib/seo/price';
+import { cachedPriceList } from '@/lib/seo/services';
 import './studio.css';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -47,6 +50,9 @@ const cover = (id: string, size: 'desktop' | 'mobile') =>
 export default async function HomePage() {
   const [{ lang, t }, cases, reviews] = await Promise.all([getDictionary(), getPublishedCases(), getTestimonials()]);
 
+  const [services, formatPrice] = await Promise.all([cachedPriceList(lang), priceFormatter(lang)]);
+  const crmPrice = formatPrice(services.find(({ slug }) => slug === 'crm')?.price);
+
   const works: Work[] = WORKS.map((w) => {
     const published = w.caseSlug ? cases.find((c) => c.slug === w.caseSlug) : undefined;
     return {
@@ -64,6 +70,7 @@ export default async function HomePage() {
   return (
     <Studio
       locale={lang}
+      crmPrice={crmPrice ? lowerFirst(crmPrice.trim()) : null}
       works={works}
       reviews={reviews.map(({ name, company, text, rating }) => ({
         name,

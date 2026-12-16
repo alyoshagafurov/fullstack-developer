@@ -175,6 +175,7 @@ function Cover({ work, title }: { work: Work; title: string }) {
 
 type Props = {
   locale: Locale;
+  crmPrice: string | null;
   works: Work[];
   reviews: Voice[];
   brief: { main: BriefCopy; tg: BriefCopy };
@@ -212,7 +213,7 @@ function End({ line }: { line: string }) {
   );
 }
 
-export function Studio({ locale, works, reviews, brief }: Props) {
+export function Studio({ locale, crmPrice, works, reviews, brief }: Props) {
   const [lang, setLang] = useState<Lang>(locale);
   const t = (r: string, e: string, g: string) => (lang === 'ru' ? r : lang === 'tg' ? g : e);
   const [menu, setMenu] = useState(false),
@@ -299,13 +300,16 @@ export function Studio({ locale, works, reviews, brief }: Props) {
     ['2–3', t('дня до бесплатного черновика', 'days to a free draft', 'рӯз то тарҳи ройгон')],
     [<><Count to={50} still={reduced} /><Stop at="percent" sign>%</Stop></>, t('предоплата — только если черновик понравился', 'upfront — only if you like the draft', 'пешпардохт — танҳо агар тарҳ писанд ояд')],
   ];
+  const crmRu = crmPrice ?? 'по запросу';
+  const crmEn = crmPrice ?? 'on request';
+  const crmTg = crmPrice?.replace(/^от\s+/i, 'аз ').replace(/сомони/gi, 'сомонӣ') ?? 'бо дархост';
   const faq = [
     [
       t('Сколько стоит?', 'How much does it cost?', 'Чанд пул меистад?'),
       t(
-        'Сайт — от $320, интернет-магазин — от $540, Telegram-бот — от $160, CRM — от $700. Точную цену называю, когда разберём задачу.',
-        'A website from $320, an online store from $540, a Telegram bot from $160, a CRM from $700. I name the exact price once we go through the task.',
-        'Сомона — аз $320, мағозаи онлайн — аз $540, боти Telegram — аз $160, CRM — аз $700. Нархи аниқро баъди баррасии вазифа мегӯям.',
+        `Сайт — от $320, интернет-магазин — от $540, Telegram-бот — от $160, CRM — ${crmRu}. Точную цену называю, когда разберём задачу.`,
+        `A website from $320, an online store from $540, a Telegram bot from $160, a CRM ${crmEn}. I name the exact price once we go through the task.`,
+        `Сомона — аз $320, мағозаи онлайн — аз $540, боти Telegram — аз $160, CRM — ${crmTg}. Нархи аниқро баъди баррасии вазифа мегӯям.`,
       ),
     ],
     [
