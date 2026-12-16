@@ -7,9 +7,10 @@ import {
 } from '@/lib/content/review';
 import {
   box,
+  Disc,
   hint,
   MiniStage,
-  primary,
+  Primary,
   problem,
   question,
   quiet,
@@ -176,7 +177,6 @@ export function MiniReviewForm() {
       <MiniStage
         eyebrow="Отзыв"
         total={STEPS.length}
-        shape="points"
         footer={
           inside && app ? (
             <button type="button" onClick={() => app.close()} className={secondary}>
@@ -185,10 +185,16 @@ export function MiniReviewForm() {
           ) : null
         }
       >
-        <div className="review-step text-center">
-          <p role="status" className={question}>
-            Спасибо! Отзыв появится на сайте после проверки.
-          </p>
+        <div className="text-center">
+          <Disc>
+            <svg viewBox="0 0 24 24" className="size-28" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="m5 12.5 4.5 4.5L19 7.5" />
+            </svg>
+          </Disc>
+          <div role="status" className="mt-8">
+            <p className={question}>Спасибо!</p>
+            <p className={hint}>Отзыв появится на сайте после проверки.</p>
+          </div>
         </div>
       </MiniStage>
     );
@@ -205,18 +211,18 @@ export function MiniReviewForm() {
       <MiniStage
         eyebrow="Отзыв"
         step={step}
+        quietDot={current.key === 'rating' && rating > 0}
         total={STEPS.length}
-        shape="points"
         footer={
           <>
             {formError && (
-              <p role="alert" className="mb-3 text-sm text-[#ff6961]">
+              <p role="alert" className="mb-3 text-sm font-semibold text-bone">
                 {formError}
               </p>
             )}
-            <button type="submit" disabled={sending} className={primary}>
+            <Primary disabled={sending}>
               {last ? (sending ? 'Отправляю…' : 'Отправить отзыв') : 'Дальше'}
-            </button>
+            </Primary>
             <div className="mt-2 flex items-center justify-center gap-4">
               {current.key === 'company' && (
                 <button
@@ -316,8 +322,8 @@ export function MiniReviewForm() {
                         setRating(value);
                         setError('');
                       }}
-                      className={`size-13 rounded-lg text-[2.25rem] leading-none transition-[color,transform] duration-150 active:scale-90 motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-white ${
-                        value <= rating ? 'text-[#ff9f0a]' : 'text-white/20'
+                      className={`size-13 rounded-lg text-[2.25rem] leading-none transition-[color,transform] duration-150 active:scale-90 motion-reduce:active:scale-100 ${
+                        value <= rating ? 'text-[#651815]' : 'text-wall-3'
                       }`}
                     >
                       ★

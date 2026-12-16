@@ -13,9 +13,10 @@ import { contactHref, parseContact, priorities } from '@/lib/content/brief';
 /*
  * The owner's panel, inside Telegram — the only admin there is.
  *
- * Drawn the way the site is drawn and the way an iPhone app is laid out: black,
- * grouped grey lists, one blue for "do this", large titles, and the five places
- * he goes along the bottom, under his thumb. Every screen answers one question
+ * Drawn the way the site is drawn and laid out the way a phone app is: cream,
+ * black, grouped lists, large titles, and the five places he goes along the
+ * bottom, under his thumb, with the brand's dot — the one cherry thing here —
+ * on the one he is in. Every screen answers one question
  * first — who is waiting, what came in, what was paid, what is today — and the
  * button for the next step is the largest thing on it.
  *
@@ -31,16 +32,15 @@ type Tab = 'today' | 'leads' | 'reviews' | 'money' | 'calendar';
 
 /* ------------------------------------------------------------- styles -- */
 
-const BLUE = '#0a84ff';
-const group = 'overflow-hidden rounded-[18px] bg-[#1c1c1e]';
+const group = 'overflow-hidden rounded-[18px] bg-wall-2';
 const primary =
-  'inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[14px] bg-[#0a84ff] px-5 text-[1.0625rem] font-semibold text-white transition-[transform,opacity] active:scale-[0.98] disabled:opacity-40';
+  'inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-bone px-5 text-[1.0625rem] font-semibold text-wall transition-[transform,opacity] active:scale-[0.98] disabled:opacity-40';
 const secondary =
-  'inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[14px] bg-[#2c2c2e] px-5 text-[1.0625rem] font-semibold text-white transition-transform active:scale-[0.98] disabled:opacity-40';
+  'inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border-[1.5px] border-seam-2 px-5 text-[1.0625rem] font-semibold text-bone transition-transform active:scale-[0.98] disabled:opacity-40';
 const field =
-  'w-full rounded-[12px] bg-[#2c2c2e] px-4 py-3 text-base text-white outline-none placeholder:text-[#8e8e93] focus:ring-2 focus:ring-[#0a84ff]';
+  'w-full rounded-[12px] border border-seam-2 bg-wall px-4 py-3 text-base text-bone outline-none placeholder:text-bone-2 focus:ring-2 focus:ring-bone';
 
-const STAGE_TONE: Record<Stage, string> = { new: '#0a84ff', work: '#ff9f0a', done: '#30d158', lost: '#8e8e93' };
+const STAGE_TONE: Record<Stage, string> = { new: 'var(--ink)', work: 'var(--muted)', done: 'var(--edge)', lost: 'var(--hair)' };
 
 const shortDate = (value: string | Date | null | undefined) => {
   if (!value) return '';
@@ -199,8 +199,7 @@ function Shell({ children, bar = false }: { children: React.ReactNode; bar?: boo
   return (
     <div
       data-mini="admin"
-      data-tone="dark"
-      className="flex flex-col bg-black text-white antialiased"
+      className="flex flex-col bg-wall text-bone"
       style={{
         minHeight: 'var(--tg-viewport-stable-height, 100svh)',
         paddingTop: 'calc(0.75rem + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px))',
@@ -209,7 +208,7 @@ function Shell({ children, bar = false }: { children: React.ReactNode; bar?: boo
           : '1.5rem',
       }}
     >
-      <div className="w-full px-4">{children}</div>
+      <div className="mx-auto w-full max-w-[36rem] px-4">{children}</div>
     </div>
   );
 }
@@ -235,8 +234,8 @@ function Screen({ id, children }: { id: string; children: React.ReactNode }) {
 function Title({ text, sub }: { text: string; sub?: string }) {
   return (
     <header className="mb-5 pt-2">
-      <h1 className="font-display text-[2.125rem] leading-[1.05] font-bold tracking-[-0.035em]">{text}</h1>
-      {sub && <p className="mt-1 text-[0.9375rem] text-[#8e8e93]">{sub}</p>}
+      <h1 className="font-display text-[2.375rem] leading-[1.05] font-bold tracking-[-0.035em]">{text}</h1>
+      {sub && <p className="mt-1 text-[0.9375rem] text-bone-2">{sub}</p>}
     </header>
   );
 }
@@ -275,10 +274,11 @@ const TAB_LABEL: Record<Tab, string> = {
 };
 
 function TabBar({ tab, onGo, badges }: { tab: Tab; onGo: (t: Tab) => void; badges: Partial<Record<Tab, number>> }) {
+  const reduce = useReducedMotion();
   return (
     <nav
       aria-label="Разделы"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-[#0d0d0d]/85 backdrop-blur-xl"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-seam bg-wall"
       style={{ paddingBottom: 'calc(0.25rem + var(--tg-safe-area-inset-bottom, 0px) + var(--tg-content-safe-area-inset-bottom, 0px))' }}
     >
       <ul className="mx-auto grid max-w-lg grid-cols-5">
@@ -291,15 +291,25 @@ function TabBar({ tab, onGo, badges }: { tab: Tab; onGo: (t: Tab) => void; badge
                 type="button"
                 onClick={() => onGo(t)}
                 aria-current={on ? 'page' : undefined}
-                className="flex w-full flex-col items-center gap-1 pt-2 pb-1.5 transition-colors"
-                style={{ color: on ? BLUE : '#8e8e93' }}
+                className="relative flex w-full flex-col items-center gap-1 pt-3 pb-1.5 transition-colors"
+                style={{ color: on ? 'var(--ink)' : 'var(--muted)' }}
               >
+                {/* the brand's dot: it rolls to wherever he goes */}
+                {on && (
+                  <motion.span
+                    layoutId="admin-dot"
+                    layoutDependency={tab}
+                    transition={reduce ? { duration: 0 } : { duration: 0.5, ease: [0.65, 0, 0.15, 1] }}
+                    className="absolute -top-[5px] size-2.5 bg-[#651815]"
+                    style={{ borderRadius: 9999 }}
+                  />
+                )}
                 <span className="relative">
                   <svg viewBox="0 0 24 24" className="size-[26px]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round" aria-hidden>
                     {ICONS[t]}
                   </svg>
                   {badge > 0 && (
-                    <span className="absolute -top-1 -right-2.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#ff453a] px-1 text-[11px] leading-none font-semibold text-white tabular-nums">
+                    <span className="absolute -top-1 -right-2.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-bone px-1 text-[11px] leading-none font-semibold text-wall tabular-nums">
                       {badge > 99 ? '99+' : badge}
                     </span>
                   )}
@@ -320,7 +330,7 @@ function Notice({ title, body, action: act }: { title: string; body: string; act
   return (
     <div className="flex min-h-[70svh] flex-col items-center justify-center text-center">
       <p className="font-display text-[1.75rem] leading-tight font-bold tracking-[-0.03em]">{title}</p>
-      <p className="mt-3 max-w-xs text-[0.9375rem] leading-relaxed text-[#8e8e93]">{body}</p>
+      <p className="mt-3 max-w-xs text-[0.9375rem] leading-relaxed text-bone-2">{body}</p>
       {act && (
         <button type="button" onClick={act.run} className={`${primary} mt-8 max-w-xs`}>
           {act.text}
@@ -341,7 +351,7 @@ function Expiry({ at }: { at: number }) {
   if (left > 10 * 60 * 1000) return null;
   const minutes = Math.max(0, Math.round(left / 60_000));
   return (
-    <p className="mt-8 text-center text-xs text-[#8e8e93]">
+    <p className="mt-8 text-center text-xs text-bone-2">
       {minutes > 0 ? `Окно закроется через ${minutes} мин — потом откройте заново` : 'Откройте админку заново'}
     </p>
   );
@@ -383,7 +393,7 @@ function useRead<T>(api: Api, command: string, payload: Record<string, unknown>,
 
 function Problem({ text }: { text: string }) {
   return (
-    <p role="alert" className="py-10 text-center text-[0.9375rem] text-[#8e8e93]">
+    <p role="alert" className="py-10 text-center text-[0.9375rem] text-bone-2">
       {text}
     </p>
   );
@@ -391,7 +401,7 @@ function Problem({ text }: { text: string }) {
 
 function Chevron() {
   return (
-    <svg viewBox="0 0 8 14" className="h-3.5 w-2 shrink-0 text-[#5a5a5e]" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+    <svg viewBox="0 0 8 14" className="h-3.5 w-2 shrink-0 text-bone-3" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
       <path d="m1.5 1.5 5 5.5-5 5.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
@@ -400,7 +410,7 @@ function Chevron() {
 function StagePill({ status }: { status: LeadStatusName }) {
   const stage = stageOf(status);
   return (
-    <span className="inline-flex shrink-0 items-center gap-1.5 text-[13px] font-medium" style={{ color: STAGE_TONE[stage] }}>
+    <span className="inline-flex shrink-0 items-center gap-1.5 text-[13px] font-medium" style={{ color: stage === 'new' ? 'var(--ink)' : 'var(--muted)' }}>
       <span className="size-2 rounded-full" style={{ background: STAGE_TONE[stage] }} />
       {stageLabel[stage]}
     </span>
@@ -411,15 +421,15 @@ function StagePill({ status }: { status: LeadStatusName }) {
 function LeadRowItem({ row, onOpen, last }: { row: LeadRow; onOpen: (id: string) => void; last: boolean }) {
   return (
     <li>
-      <button type="button" onClick={() => onOpen(row.id)} className="flex w-full items-center pl-4 text-left active:bg-white/5">
-        <span className={`flex min-w-0 flex-1 items-center gap-3 py-3 pr-4 ${last ? '' : 'border-b border-white/10'}`}>
+      <button type="button" onClick={() => onOpen(row.id)} className="flex w-full items-center pl-4 text-left active:bg-wall-3">
+        <span className={`flex min-w-0 flex-1 items-center gap-3 py-3 pr-4 ${last ? '' : 'border-b border-seam'}`}>
           <span className="min-w-0 flex-1">
             <span className="flex items-baseline justify-between gap-3">
               <span className="truncate text-[1.0625rem] font-semibold">{row.name}</span>
-              <span className="shrink-0 text-[13px] text-[#8e8e93]">{shortDate(row.createdAt)}</span>
+              <span className="shrink-0 text-[13px] text-bone-2">{shortDate(row.createdAt)}</span>
             </span>
             <span className="mt-0.5 flex items-center justify-between gap-3">
-              <span className="truncate text-[0.9375rem] text-[#8e8e93]">{row.projectType}</span>
+              <span className="truncate text-[0.9375rem] text-bone-2">{row.projectType}</span>
               <StagePill status={row.status} />
             </span>
           </span>
@@ -459,15 +469,15 @@ function TodayScreen({
       {/* the one thing that costs money when it waits: people with no answer */}
       <section>
         {data.waiting > 0 ? (
-          <div className="rounded-[22px] bg-gradient-to-br from-[#0a84ff] to-[#5e5ce6] p-5">
-            <p className="text-[0.9375rem] font-medium text-white/85">Ждут вашего ответа</p>
-            <p className="mt-1 font-display text-[3.5rem] leading-none font-bold tracking-[-0.04em] tabular-nums">{data.waiting}</p>
-            <p className="mt-2 text-[0.9375rem] text-white/85">Клиентам обещан ответ в течение дня.</p>
+          <div className="rounded-[22px] bg-bone p-5 text-wall">
+            <p className="text-[0.9375rem] font-medium text-wall/80">Ждут вашего ответа</p>
+            <p className="mt-1 figures text-[4.5rem] leading-[0.9] tracking-[-0.03em]">{data.waiting}</p>
+            <p className="mt-2 text-[0.9375rem] text-wall/80">Клиентам обещан ответ в течение дня.</p>
           </div>
         ) : (
-          <div className="rounded-[22px] bg-[#1c1c1e] p-5">
+          <div className="rounded-[22px] bg-wall-2 p-5">
             <p className="font-display text-[1.5rem] leading-tight font-bold tracking-[-0.03em]">Всем ответили</p>
-            <p className="mt-1 text-[0.9375rem] text-[#8e8e93]">Новых заявок нет. Когда придёт новая, бот сразу пришлёт её.</p>
+            <p className="mt-1 text-[0.9375rem] text-bone-2">Новых заявок нет. Когда придёт новая, бот сразу пришлёт её.</p>
           </div>
         )}
         {waiting.length > 0 && (
@@ -494,26 +504,26 @@ function TodayScreen({
               key={stage}
               type="button"
               onClick={() => go('leads', stage)}
-              className="rounded-[18px] bg-[#1c1c1e] p-3.5 text-left transition-transform active:scale-[0.97]"
+              className="rounded-[18px] bg-wall-2 p-3.5 text-left transition-transform active:scale-[0.97]"
             >
               <span className="block size-2.5 rounded-full" style={{ background: STAGE_TONE[stage] }} />
-              <span className="mt-3 block font-display text-[1.75rem] leading-none font-bold tracking-[-0.03em] tabular-nums">{value}</span>
-              <span className="mt-1 block text-[13px] text-[#8e8e93]">{stageLabel[stage]}</span>
+              <span className="mt-3 block figures text-[2rem] leading-none tracking-[-0.02em]">{value}</span>
+              <span className="mt-1 block text-[13px] text-bone-2">{stageLabel[stage]}</span>
             </button>
           ))}
         </div>
       </section>
 
       {(data.reviews ?? 0) > 0 && (
-        <button type="button" onClick={() => go('reviews')} className={`${group} flex w-full items-center gap-3 p-4 text-left active:bg-white/5`}>
-          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#ff9f0a]/15 text-[#ff9f0a]">
+        <button type="button" onClick={() => go('reviews')} className={`${group} flex w-full items-center gap-3 p-4 text-left active:bg-wall-3`}>
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-bone text-wall">
             <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden>
               {ICONS.reviews}
             </svg>
           </span>
           <span className="flex-1">
             <span className="block text-[1.0625rem] font-semibold">Новые отзывы: {data.reviews}</span>
-            <span className="block text-[0.9375rem] text-[#8e8e93]">Проверьте и опубликуйте на сайте</span>
+            <span className="block text-[0.9375rem] text-bone-2">Проверьте и опубликуйте на сайте</span>
           </span>
           <Chevron />
         </button>
@@ -523,7 +533,7 @@ function TodayScreen({
         <h2 className="mb-2 px-1 text-[1.25rem] font-bold tracking-[-0.02em]">Бот</h2>
         <ul className={group}>
           <li>
-            <a href="/mini" className="flex min-h-12 items-center justify-between gap-3 border-b border-white/10 px-4 text-[1.0625rem] active:bg-white/5">
+            <a href="/mini" className="flex min-h-12 items-center justify-between gap-3 border-b border-seam px-4 text-[1.0625rem] active:bg-wall-3">
               Как видят клиенты
               <Chevron />
             </a>
@@ -543,10 +553,10 @@ function TodayScreen({
                   setSync('bad');
                 }
               }}
-              className="flex min-h-12 w-full items-center justify-between gap-3 px-4 text-left text-[1.0625rem] text-[#0a84ff] active:bg-white/5"
+              className="flex min-h-12 w-full items-center justify-between gap-3 px-4 text-left text-[1.0625rem] text-bone font-semibold active:bg-wall-3"
             >
-              Обновить меню и описание бота
-              <span className="shrink-0 text-[0.9375rem] text-[#8e8e93]">
+              Обновить меню, описание и фото бота
+              <span className="shrink-0 text-[0.9375rem] text-bone-2">
                 {sync === 'busy' ? '…' : sync === 'ok' ? 'Готово' : sync === 'bad' ? 'Не вышло' : ''}
               </span>
             </button>
@@ -594,7 +604,7 @@ function LeadsScreen({ api, initial, onOpen }: { api: Api; initial: 'all' | Stag
       <Title text="Заявки" sub={data ? `${data.total} ${plural(data.total, 'заявка', 'заявки', 'заявок')}` : ' '} />
 
       <label className="relative block">
-        <svg viewBox="0 0 24 24" className="pointer-events-none absolute top-1/2 left-3 size-[18px] -translate-y-1/2 text-[#8e8e93]" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+        <svg viewBox="0 0 24 24" className="pointer-events-none absolute top-1/2 left-3 size-[18px] -translate-y-1/2 text-bone-2" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
           <circle cx="11" cy="11" r="7" />
           <path d="m20 20-3.5-3.5" strokeLinecap="round" />
         </svg>
@@ -603,12 +613,12 @@ function LeadsScreen({ api, initial, onOpen }: { api: Api; initial: 'all' | Stag
           onChange={(event) => setTyped(event.target.value)}
           placeholder="Поиск по имени или номеру"
           enterKeyHint="search"
-          className="w-full rounded-[12px] bg-[#1c1c1e] py-2.5 pr-4 pl-10 text-base text-white outline-none placeholder:text-[#8e8e93]"
+          className="w-full rounded-[12px] bg-wall-2 py-2.5 pr-4 pl-10 text-base text-bone outline-none placeholder:text-bone-2"
         />
       </label>
 
-      {/* iOS segmented control */}
-      <div className="mt-3 grid grid-cols-5 gap-0.5 rounded-[10px] bg-[#1c1c1e] p-0.5" role="tablist">
+      {/* the stages, one at a time */}
+      <div className="mt-3 grid grid-cols-5 gap-0.5 rounded-[10px] bg-wall-2 p-0.5" role="tablist">
         {FILTERS.map((f) => (
           <button
             key={f.id}
@@ -619,7 +629,7 @@ function LeadsScreen({ api, initial, onOpen }: { api: Api; initial: 'all' | Stag
               haptics.tap();
               setFilter(f.id);
             }}
-            className={`rounded-[8px] py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors ${filter === f.id ? 'bg-[#636366] text-white' : 'text-[#c7c7cc]'}`}
+            className={`rounded-[8px] py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors ${filter === f.id ? 'bg-bone font-semibold text-wall' : 'text-bone'}`}
           >
             {f.label}
           </button>
@@ -675,7 +685,7 @@ function LeadScreen({ id, api, onBack }: { id: string; api: Api; onBack: () => v
   };
 
   const back = (
-    <button type="button" onClick={onBack} className="-ml-1 flex min-h-10 items-center gap-1 text-[1.0625rem] text-[#0a84ff]">
+    <button type="button" onClick={onBack} className="-ml-1 flex min-h-10 items-center gap-1 text-[1.0625rem] text-bone font-semibold">
       <svg viewBox="0 0 10 18" className="h-[17px] w-2.5" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
         <path d="M8.5 1.5 1.5 9l7 7.5" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
@@ -723,7 +733,7 @@ function LeadScreen({ id, api, onBack }: { id: string; api: Api; onBack: () => v
 
       <header>
         <h1 className="font-display text-[2rem] leading-[1.08] font-bold tracking-[-0.035em]">{data.name}</h1>
-        <p className="mt-1.5 text-[0.9375rem] text-[#8e8e93]">
+        <p className="mt-1.5 text-[0.9375rem] text-bone-2">
           {data.projectType} · {shortDate(data.createdAt)} · <span className="tabular-nums">{data.ref}</span>
         </p>
       </header>
@@ -742,7 +752,7 @@ function LeadScreen({ id, api, onBack }: { id: string; api: Api; onBack: () => v
             </a>
           )}
           {contact && (
-            <p className="col-span-2 text-center text-[13px] text-[#8e8e93] select-all">
+            <p className="col-span-2 text-center text-[13px] text-bone-2 select-all">
               {contact.method} · {contact.value}
             </p>
           )}
@@ -760,32 +770,32 @@ function LeadScreen({ id, api, onBack }: { id: string; api: Api; onBack: () => v
                 <div className="flex w-16 flex-col items-center gap-1.5">
                   <span
                     className="grid size-7 place-items-center rounded-full text-[13px] font-semibold transition-colors"
-                    style={{ background: reached ? STAGE_TONE[s] : '#2c2c2e', color: reached ? '#000' : '#8e8e93' }}
+                    style={{ background: reached ? 'var(--ink)' : 'var(--hair)', color: reached ? 'var(--ground)' : 'var(--muted)' }}
                   >
                     {reached ? '✓' : i + 1}
                   </span>
-                  <span className={`text-[12px] whitespace-nowrap ${stage === s ? 'font-semibold text-white' : 'text-[#8e8e93]'}`}>{stageLabel[s]}</span>
+                  <span className={`text-[12px] whitespace-nowrap ${stage === s ? 'font-semibold text-bone' : 'text-bone-2'}`}>{stageLabel[s]}</span>
                 </div>
                 {i < STEPS.length - 1 && (
-                  <span className="mt-3.5 h-0.5 flex-1 rounded-full" style={{ background: lineOn ? STAGE_TONE[STEPS[i + 1]] : '#2c2c2e' }} />
+                  <span className="mt-3.5 h-0.5 flex-1 rounded-full" style={{ background: lineOn ? 'var(--ink)' : 'var(--hair)' }} />
                 )}
               </div>
             );
           })}
         </div>
-        {stage === 'lost' && <p className="mt-4 text-center text-[0.9375rem] text-[#8e8e93]">Отмечена как отказ</p>}
+        {stage === 'lost' && <p className="mt-4 text-center text-[0.9375rem] text-bone-2">Отмечена как отказ</p>}
         {next && (
           <button type="button" disabled={working !== ''} onClick={() => move(next.to)} className={`${primary} mt-4`}>
             {working === next.to ? '…' : next.text}
           </button>
         )}
         {stage !== 'lost' && stage !== 'done' && (
-          <button type="button" disabled={working !== ''} onClick={() => move('lost')} className="mt-1 min-h-11 w-full text-[1.0625rem] text-[#ff453a] disabled:opacity-40">
+          <button type="button" disabled={working !== ''} onClick={() => move('lost')} className="mt-1 min-h-11 w-full text-[1.0625rem] text-bone-2 disabled:opacity-40">
             {working === 'lost' ? '…' : 'Отказ'}
           </button>
         )}
         {stage === 'done' && (
-          <button type="button" disabled={working !== ''} onClick={() => move('work')} className="mt-3 min-h-11 w-full text-[0.9375rem] text-[#0a84ff] disabled:opacity-40">
+          <button type="button" disabled={working !== ''} onClick={() => move('work')} className="mt-3 min-h-11 w-full text-[0.9375rem] text-bone font-semibold disabled:opacity-40">
             Вернуть в работу
           </button>
         )}
@@ -793,13 +803,13 @@ function LeadScreen({ id, api, onBack }: { id: string; api: Api; onBack: () => v
 
       {/* what the client wrote, as he wrote it */}
       <section>
-        <h2 className="mb-2 px-1 text-[13px] font-medium tracking-wide text-[#8e8e93] uppercase">Что написал клиент</h2>
+        <h2 className="mb-2 px-1 text-[13px] font-medium tracking-wide text-bone-2 uppercase">Что написал клиент</h2>
         <dl className={group}>
           {brief
             .filter(([, v]) => v)
             .map(([term, value], i, all) => (
-              <div key={term} className={`px-4 py-3 ${i < all.length - 1 ? 'border-b border-white/10' : ''}`}>
-                <dt className="text-[13px] text-[#8e8e93]">{term}</dt>
+              <div key={term} className={`px-4 py-3 ${i < all.length - 1 ? 'border-b border-seam' : ''}`}>
+                <dt className="text-[13px] text-bone-2">{term}</dt>
                 <dd className="mt-0.5 text-[1rem] leading-relaxed whitespace-pre-wrap">{value}</dd>
               </div>
             ))}
@@ -807,7 +817,7 @@ function LeadScreen({ id, api, onBack }: { id: string; api: Api; onBack: () => v
       </section>
 
       <section>
-        <h2 className="mb-2 px-1 text-[13px] font-medium tracking-wide text-[#8e8e93] uppercase">Заметки · видите только вы</h2>
+        <h2 className="mb-2 px-1 text-[13px] font-medium tracking-wide text-bone-2 uppercase">Заметки · видите только вы</h2>
         <div className={`${group} p-3`}>
           <form
             className="flex items-end gap-2"
@@ -821,7 +831,7 @@ function LeadScreen({ id, api, onBack }: { id: string; api: Api; onBack: () => v
               type="submit"
               aria-label="Сохранить заметку"
               disabled={!note.trim() || working !== ''}
-              className="grid size-11 shrink-0 place-items-center rounded-full bg-[#0a84ff] text-white disabled:bg-[#2c2c2e] disabled:text-[#636366]"
+              className="grid size-11 shrink-0 place-items-center rounded-full bg-bone text-wall disabled:bg-wall-3 disabled:text-bone-3"
             >
               <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden>
                 <path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -831,9 +841,9 @@ function LeadScreen({ id, api, onBack }: { id: string; api: Api; onBack: () => v
           {data.notes.length > 0 && (
             <ul className="mt-3 space-y-2">
               {data.notes.map((row) => (
-                <li key={row.id} className="rounded-[12px] bg-[#2c2c2e] px-3.5 py-2.5">
+                <li key={row.id} className="rounded-[12px] bg-wall px-3.5 py-2.5">
                   <p className="text-[1rem] leading-relaxed whitespace-pre-wrap">{row.body}</p>
-                  <p className="mt-1 text-[12px] text-[#8e8e93]">{shortDate(row.createdAt)}</p>
+                  <p className="mt-1 text-[12px] text-bone-2">{shortDate(row.createdAt)}</p>
                 </li>
               ))}
             </ul>
@@ -880,13 +890,13 @@ function ReviewsScreen({ api }: { api: Api }) {
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="truncate text-[1.0625rem] font-semibold">{r.name}</p>
-                <p className="truncate text-[13px] text-[#8e8e93]">{[r.role, r.company].filter(Boolean).join(', ') || shortDate(r.createdAt)}</p>
+                <p className="truncate text-[13px] text-bone-2">{[r.role, r.company].filter(Boolean).join(', ') || shortDate(r.createdAt)}</p>
               </div>
-              {r.rating ? <p className="shrink-0 text-[15px] tracking-[0.08em] text-[#ff9f0a]">{'★'.repeat(r.rating)}</p> : null}
+              {r.rating ? <p className="shrink-0 text-[15px] tracking-[0.08em] text-bone">{'★'.repeat(r.rating)}</p> : null}
             </div>
-            <p className="mt-3 text-[1rem] leading-relaxed text-[#e5e5ea]">{r.text}</p>
-            <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3">
-              <span className={`text-[0.9375rem] ${r.published ? 'text-[#30d158]' : 'text-[#8e8e93]'}`}>{r.published ? 'На сайте' : 'Скрыт · ждёт проверки'}</span>
+            <p className="mt-3 text-[1rem] leading-relaxed text-bone">{r.text}</p>
+            <div className="mt-4 flex items-center justify-between border-t border-seam pt-3">
+              <span className={`text-[0.9375rem] ${r.published ? 'font-semibold text-bone' : 'text-bone-2'}`}>{r.published ? 'На сайте' : 'Скрыт · ждёт проверки'}</span>
               <button
                 type="button"
                 role="switch"
@@ -894,9 +904,9 @@ function ReviewsScreen({ api }: { api: Api }) {
                 aria-label="Показывать на сайте"
                 disabled={working === r.id}
                 onClick={() => void toggle(r.id, !r.published)}
-                className={`relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors duration-200 disabled:opacity-50 ${r.published ? 'bg-[#30d158]' : 'bg-[#39393d]'}`}
+                className={`relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors duration-200 disabled:opacity-50 ${r.published ? 'bg-bone' : 'bg-seam-2'}`}
               >
-                <span className={`absolute top-[2px] left-[2px] size-[27px] rounded-full bg-white shadow transition-transform duration-200 ${r.published ? 'translate-x-5' : ''}`} />
+                <span className={`absolute top-[2px] left-[2px] size-[27px] rounded-full bg-wall transition-transform duration-200 ${r.published ? 'translate-x-5' : ''}`} />
               </button>
             </div>
           </li>

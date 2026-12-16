@@ -84,7 +84,10 @@ type LeadForCard = {
 };
 
 const line = (label: string, value: string | null | undefined) =>
-  value ? `${label}: ${escapeHtml(value)}` : null;
+  value ? `${label}: <b>${escapeHtml(value)}</b>` : null;
+/** The client's own words, at whatever length, set apart as a quote. */
+const quote = (label: string, value: string | null | undefined) =>
+  value ? `\n${label}\n<blockquote>${escapeHtml(value)}</blockquote>` : null;
 
 /** 14.3 — the notification body. Also the card the owner opens later. */
 export function leadCard(lead: LeadForCard, title: string = notification.title): string {
@@ -98,16 +101,17 @@ export function leadCard(lead: LeadForCard, title: string = notification.title):
     line(notification.name, lead.name),
     line(notification.company, lead.company),
     line(notification.projectType, lead.projectType),
-    line(notification.description, lead.description),
     // The form's priority lives on `goal`; an older lead's goal is free text and keeps its old label.
     line(isPriority(lead.goal) ? notification.priority : notification.goal, lead.goal),
     line(notification.features, lead.features),
     line(notification.budget, lead.budget),
     line(notification.timeline, lead.timeline),
     line(notification.contact, contact),
-    line(notification.extra, lead.extra),
     line(notification.createdAt, when(lead.createdAt)),
     line(notification.source, sourceLabel[lead.source] ?? lead.source),
+    // the client's own words last, as quotes
+    quote(notification.description, lead.description),
+    quote(notification.extra, lead.extra),
   ]
     .filter((row) => row !== null)
     .join('\n');
@@ -169,11 +173,11 @@ export async function notifyNewReview(id: string): Promise<void> {
     const stars = row.rating ? '★'.repeat(row.rating) + '☆'.repeat(5 - row.rating) : '';
     const excerpt = row.text.length > 300 ? `${row.text.slice(0, 300)}…` : row.text;
     const text = [
-      '<b>⭐ Новый отзыв на сайте</b> · ждёт проверки',
+      '<b>Новый отзыв.</b> Ждёт проверки',
       '',
       `${escapeHtml(row.name)}${row.company ? ` · ${escapeHtml(row.company)}` : ''}${stars ? ` · ${stars}` : ''}`,
       '',
-      escapeHtml(excerpt),
+      `<blockquote>${escapeHtml(excerpt)}</blockquote>`,
     ].join('\n');
     // Publish or reject right here; the panel is one row below for anything else.
     const keyboard = moderationKeyboard(id);

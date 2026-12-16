@@ -60,14 +60,13 @@ const ORDER: Currency[] = ['TJS', 'USD', 'RUB'];
 const STORE = 'aly-money-currency';
 
 /*
- * Five steps from dim to white for the day field, validated against this black
- * (#050505): monotone in lightness, every step visibly apart, and the dimmest
- * still clear of the surface at 2.1:1. A day with nothing is a hairline ring,
+ * Five steps from pale to black for the day field on cream: monotone in
+ * lightness, every step visibly apart, the palest still clear of the ground. A day with nothing is a hairline ring,
  * which is decoration rather than data — the list says the same thing in words.
  */
-const RAMP = ['#454543', '#717170', '#9e9e9a', '#cecec9', '#ffffff'];
-const PAST = '#8f8f8b'; // a month that is not this one: 6.3:1 on the surface
-const NOW = '#ffffff';
+const RAMP = ['#b3aca2', '#8e877e', '#68625b', '#3b3733', '#000000'];
+const PAST = '#a39d95'; // a month that is not this one
+const NOW = '#000000';
 
 /* ------------------------------------------------------------- helpers -- */
 
@@ -319,7 +318,7 @@ export function Money({ api }: { api: Api }) {
     };
   }, [call, nonce]);
 
-  if (error && !data) return <p className="py-8 text-center text-sm text-paper/70">{error}</p>;
+  if (error && !data) return <p className="py-8 text-center text-sm text-bone-2">{error}</p>;
   if (!data) return <AlySplash />;
 
   return (
@@ -456,7 +455,7 @@ function Ledger({
                   aria-checked={periodId === p.id}
                   onClick={() => choosePeriod(p.id)}
                   className={`min-h-9 shrink-0 rounded-full px-3.5 text-sm transition-colors ${
-                    periodId === p.id ? 'bg-[#0a84ff] font-semibold text-white' : 'bg-[#1c1c1e] text-[#c7c7cc]'
+                    periodId === p.id ? 'bg-bone font-semibold text-wall' : 'bg-wall-2 text-bone'
                   }`}
                 >
                   {p.label}
@@ -469,7 +468,7 @@ function Ledger({
                 edge with nothing saying there was more to find. */}
             <div
               aria-hidden
-              className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-void to-transparent"
+              className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-wall to-transparent"
             />
           </div>
 
@@ -481,9 +480,9 @@ function Ledger({
                 max={rangeTo || today}
                 onChange={(event) => setRangeFrom(event.target.value)}
                 aria-label="С какого дня"
-                className="min-h-9 min-w-0 flex-1 rounded-full border border-white/15 bg-transparent px-3 text-sm text-paper [color-scheme:dark]"
+                className="min-h-9 min-w-0 flex-1 rounded-full border border-seam-2 bg-transparent px-3 text-sm text-bone "
               />
-              <span aria-hidden className="text-paper/40">
+              <span aria-hidden className="text-bone-2">
                 —
               </span>
               <input
@@ -493,7 +492,7 @@ function Ledger({
                 max={today}
                 onChange={(event) => setRangeTo(event.target.value)}
                 aria-label="По какой день"
-                className="min-h-9 min-w-0 flex-1 rounded-full border border-white/15 bg-transparent px-3 text-sm text-paper [color-scheme:dark]"
+                className="min-h-9 min-w-0 flex-1 rounded-full border border-seam-2 bg-transparent px-3 text-sm text-bone "
               />
             </div>
           )}
@@ -510,7 +509,7 @@ function Ledger({
               disabled={!rates}
               onClick={() => onPick(c)}
               className={`min-h-10 flex-1 rounded-full text-sm transition-colors disabled:opacity-40 ${
-                view === c ? 'bg-[#0a84ff] font-semibold text-white' : 'bg-[#1c1c1e] text-[#c7c7cc]'
+                view === c ? 'bg-bone font-semibold text-wall' : 'bg-wall-2 text-bone'
               }`}
             >
               {NAMES[c]}
@@ -522,18 +521,18 @@ function Ledger({
       {/* The hero: one number, for the period picked above. Proportional
           figures at this size — tabular-nums is for columns, not a headline. */}
       <section>
-        <p className="text-[13px] font-medium text-[#8e8e93]">{period.heroLabel}</p>
+        <p className="text-[13px] font-medium text-bone-2">{period.heroLabel}</p>
         {view ? (
-          <p className="mt-2 text-[clamp(2.75rem,15vw,4rem)] leading-none font-bold tracking-[-0.04em]">
+          <p className="mt-2 figures text-[clamp(3rem,16vw,4.25rem)] leading-none tracking-[-0.03em]">
             {Math.round(heroSum.total).toLocaleString('ru-RU')}
-            <span className="ml-2 text-[0.4em] font-semibold tracking-normal text-paper/60">
+            <span className="ml-2 font-display text-[0.35em] font-semibold tracking-normal text-bone-2">
               {unit(view)}
             </span>
           </p>
         ) : (
           <p className="mt-2 text-3xl font-bold tracking-[-0.03em]">{show(heroSum)}</p>
         )}
-        <p className="mt-3 text-sm text-paper/60">
+        <p className="mt-3 text-sm text-bone-2">
           {period.compareLabel && compareSum ? (
             <>
               {period.compareLabel} — {show(compareSum)}
@@ -541,7 +540,7 @@ function Ledger({
           ) : (
             <>
               {pluralRecords(heroSum.count)}
-              {earliest && <span className="text-paper/40"> · записи с {shortDate(earliest)}</span>}
+              {earliest && <span className="text-bone-2"> · записи с {shortDate(earliest)}</span>}
             </>
           )}
         </p>
@@ -560,7 +559,7 @@ function Ledger({
         <button
           type="button"
           onClick={() => setAdding(true)}
-          className="inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-[14px] bg-[#0a84ff] text-[0.9375rem] font-semibold text-white active:scale-[0.98]"
+          className="inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-bone text-[0.9375rem] font-semibold text-wall active:scale-[0.98]"
         >
           <span aria-hidden className="text-xl leading-none">
             +
@@ -570,7 +569,7 @@ function Ledger({
       )}
 
       {rows.length === 0 ? (
-        <p className="py-6 text-center text-sm leading-relaxed text-paper/60">
+        <p className="py-6 text-center text-sm leading-relaxed text-bone-2">
           Пока пусто. Запишите первый доход — графики появятся сами.
         </p>
       ) : (
@@ -585,7 +584,7 @@ function Ledger({
       )}
 
       {rates ? (
-        <p className="text-center text-xs leading-relaxed text-paper/60">
+        <p className="text-center text-xs leading-relaxed text-bone-2">
           Курс на {dayLabel(rates.updatedAt.slice(0, 10))}: 1 $ ={' '}
           {rates.perUsd.TJS.toLocaleString('ru-RU', { maximumFractionDigits: 2 })} сомони ={' '}
           {rates.perUsd.RUB.toLocaleString('ru-RU', { maximumFractionDigits: 2 })} ₽
@@ -600,7 +599,7 @@ function Ledger({
           </a>
         </p>
       ) : (
-        <p className="text-center text-xs leading-relaxed text-paper/60">
+        <p className="text-center text-xs leading-relaxed text-bone-2">
           Курс сейчас недоступен, поэтому суммы показаны по валютам отдельно — без пересчёта.
         </p>
       )}
@@ -628,11 +627,11 @@ function AddForm({
   const [problem, setProblem] = useState('');
 
   const field =
-    'w-full rounded-[12px] border border-transparent bg-[#2c2c2e] px-4 py-3 text-base text-paper outline-none placeholder:text-paper/45 focus:border-[#0a84ff]';
+    'w-full min-w-0 rounded-[12px] border border-seam-2 bg-wall px-4 py-3 text-base text-bone outline-none placeholder:text-bone-2 focus:border-bone';
   const yesterday = addDays(today, -1);
   const pill = (on: boolean) =>
     `min-h-10 rounded-full text-sm transition-colors ${
-      on ? 'bg-[#0a84ff] font-semibold text-white' : 'bg-[#1c1c1e] text-[#c7c7cc]'
+      on ? 'bg-bone font-semibold text-wall' : 'bg-wall-2 text-bone'
     }`;
 
   const save = async () => {
@@ -662,14 +661,14 @@ function AddForm({
 
   return (
     <form
-      className="space-y-4 rounded-[18px] bg-[#1c1c1e] p-4"
+      className="space-y-4 rounded-[18px] bg-wall-2 p-4"
       onSubmit={(event) => {
         event.preventDefault();
         void save();
       }}
     >
       <label className="block">
-        <span className="text-[13px] font-medium text-[#8e8e93]">Сколько</span>
+        <span className="text-[13px] font-medium text-bone-2">Сколько</span>
         <input
           value={amount}
           onChange={(event) => setAmount(event.target.value)}
@@ -696,7 +695,7 @@ function AddForm({
       </div>
 
       <div>
-        <span className="text-[13px] font-medium text-[#8e8e93]">Когда</span>
+        <span className="text-[13px] font-medium text-bone-2">Когда</span>
         <div className="mt-2 flex gap-1.5">
           <button type="button" onClick={() => setDay(today)} className={`${pill(day === today)} px-4`}>
             Сегодня
@@ -711,13 +710,13 @@ function AddForm({
             max={today}
             onChange={(event) => setDay(event.target.value || today)}
             aria-label="Другая дата"
-            className="min-h-10 min-w-0 flex-1 rounded-full border border-white/15 bg-transparent px-3 text-sm text-paper [color-scheme:dark]"
+            className="min-h-10 min-w-0 flex-1 rounded-full border border-seam-2 bg-transparent px-3 text-sm text-bone "
           />
         </div>
       </div>
 
       <label className="block">
-        <span className="text-[13px] font-medium text-[#8e8e93]">Откуда</span>
+        <span className="text-[13px] font-medium text-bone-2">Откуда</span>
         <input
           value={note}
           onChange={(event) => setNote(event.target.value)}
@@ -728,7 +727,7 @@ function AddForm({
       </label>
 
       {problem && (
-        <p role="alert" className="text-sm text-paper/80">
+        <p role="alert" className="text-sm text-bone-2">
           {problem}
         </p>
       )}
@@ -737,14 +736,14 @@ function AddForm({
         <button
           type="submit"
           disabled={busy || !amount.trim()}
-          className="min-h-12 flex-1 rounded-[14px] bg-[#0a84ff] text-[0.9375rem] font-semibold text-white disabled:opacity-40"
+          className="min-h-12 flex-1 rounded-full bg-bone text-[0.9375rem] font-semibold text-wall disabled:opacity-40"
         >
           {busy ? 'Сохраняю…' : 'Сохранить'}
         </button>
         <button
           type="button"
           onClick={() => onDone(false)}
-          className="min-h-12 rounded-full border border-white/20 px-5 text-sm text-paper"
+          className="min-h-12 rounded-full border border-seam-2 px-5 text-sm text-bone"
         >
           Отмена
         </button>
@@ -807,9 +806,9 @@ function Months({
       <ChartHead title="Последние 12 месяцев" readout={`${f.full} — ${money(f.total, view)}`} />
       <svg viewBox={`0 0 ${W} ${H}`} className="mt-3 w-full" role="img" aria-label="Доход по месяцам за год">
         {/* One axis, two ticks: zero at the baseline, a round number at the top. */}
-        <line x1={0} x2={W} y1={BASE} y2={BASE} stroke="#2a2a29" strokeWidth={1} />
-        <line x1={0} x2={W} y1={PLOT_TOP} y2={PLOT_TOP} stroke="#1a1a19" strokeWidth={1} />
-        <text x={0} y={PLOT_TOP - 6} fill="#9b9b97" fontSize={10}>
+        <line x1={0} x2={W} y1={BASE} y2={BASE} stroke="var(--edge)" strokeWidth={1} />
+        <line x1={0} x2={W} y1={PLOT_TOP} y2={PLOT_TOP} stroke="var(--hair)" strokeWidth={1} />
+        <text x={0} y={PLOT_TOP - 6} fill="var(--muted)" fontSize={10}>
           {money(top, view)}
         </text>
 
@@ -837,7 +836,7 @@ function Months({
                     cy={y(b.total)}
                     r={active ? 6 : 4.5}
                     fill={colour}
-                    stroke="#050505"
+                    stroke="var(--ground)"
                     strokeWidth={2}
                   />
                 </>
@@ -848,7 +847,7 @@ function Months({
                   x={Math.min(Math.max(cx, 22), W - 22)}
                   y={y(b.total) - 11}
                   textAnchor="middle"
-                  fill="#cfcfca"
+                  fill="var(--ink)"
                   fontSize={10}
                   fontWeight={600}
                 >
@@ -859,7 +858,7 @@ function Months({
                 x={cx}
                 y={H - 8}
                 textAnchor="middle"
-                fill={active ? '#ffffff' : '#9b9b97'}
+                fill={active ? '#000000' : 'var(--muted)'}
                 fontSize={10}
                 fontWeight={i === current ? 600 : 400}
               >
@@ -947,13 +946,13 @@ function Days({
           const cx = col * CELL + CELL / 2;
           const cy = row * CELL + CELL / 2;
           if (c.total <= 0) {
-            return <circle key={c.day} cx={cx} cy={cy} r={2.5} fill="none" stroke="#2a2a29" strokeWidth={1} />;
+            return <circle key={c.day} cx={cx} cy={cy} r={2.5} fill="none" stroke="var(--edge)" strokeWidth={1} />;
           }
           const active = shown?.day === c.day;
           return (
             <g key={c.day}>
               <circle cx={cx} cy={cy} r={active ? 7.5 : 6} fill={RAMP[step(c.total)]} />
-              {active && <circle cx={cx} cy={cy} r={10.5} fill="none" stroke="#ffffff" strokeWidth={1} />}
+              {active && <circle cx={cx} cy={cy} r={10.5} fill="none" stroke="var(--ink)" strokeWidth={1} />}
               <rect
                 x={col * CELL}
                 y={row * CELL}
@@ -974,7 +973,7 @@ function Days({
       </svg>
 
       {/* The scale: what the brightness means. */}
-      <div className="mt-2 flex items-center justify-end gap-1.5 text-[0.6875rem] text-paper/60">
+      <div className="mt-2 flex items-center justify-end gap-1.5 text-[0.6875rem] text-bone-2">
         <span>меньше</span>
         {RAMP.map((c) => (
           <span key={c} aria-hidden className="inline-block size-2.5 rounded-full" style={{ background: c }} />
@@ -1022,15 +1021,15 @@ function Split({
           return (
             <div key={p.c}>
               <div className="flex items-baseline justify-between gap-3 text-sm">
-                <span className="text-paper">{NAMES[p.c]}</span>
-                <span className="text-right text-paper/70">
+                <span className="text-bone">{NAMES[p.c]}</span>
+                <span className="text-right text-bone-2">
                   {Math.round(share * 100)}% · {money(p.own, p.c)}
-                  {p.c !== view && <span className="text-paper/55"> ≈ {money(p.conv, view)}</span>}
+                  {p.c !== view && <span className="text-bone-2"> ≈ {money(p.conv, view)}</span>}
                 </span>
               </div>
-              <div className="mt-1.5 h-1.5 w-full rounded-full bg-[#1a1a19]">
+              <div className="mt-1.5 h-1.5 w-full rounded-full bg-wall-3">
                 <div
-                  className="h-full rounded-full bg-[#cecec9]"
+                  className="h-full rounded-full bg-bone"
                   style={{ width: `${Math.max(2, share * 100)}%` }}
                 />
               </div>
@@ -1066,20 +1065,20 @@ function Entries({ rows, api, onChange }: { rows: Row[]; api: Api; onChange: () 
 
   return (
     <section>
-      <p className="text-[13px] font-medium text-[#8e8e93]">Записи</p>
+      <p className="text-[13px] font-medium text-bone-2">Записи</p>
 
       {rows.length === 0 ? (
-        <p className="py-6 text-center text-sm text-paper/55">В этот период записей нет.</p>
+        <p className="py-6 text-center text-sm text-bone-2">В этот период записей нет.</p>
       ) : (
-        <ul className="mt-3 divide-y divide-white/10 border-y border-white/10">
+        <ul className="mt-3 divide-y divide-seam border-y border-seam">
           {rows.slice(0, limit).map((r) => (
             <li key={r.id} className="py-3">
               <div className="flex items-baseline justify-between gap-3">
                 <span className="text-[0.9375rem] font-semibold">{money(r.amount, r.currency)}</span>
-                <span className="tabular shrink-0 text-xs text-paper/60">{dayLabel(r.day)}</span>
+                <span className="tabular shrink-0 text-xs text-bone-2">{dayLabel(r.day)}</span>
               </div>
               <div className="mt-1 flex items-start justify-between gap-3">
-                <span className="text-sm text-paper/70">{r.note || '—'}</span>
+                <span className="text-sm text-bone-2">{r.note || '—'}</span>
                 {/* Two taps to delete: a slip of the thumb should not cost a record. */}
                 {confirm === r.id ? (
                   <span className="flex shrink-0 gap-2">
@@ -1087,14 +1086,14 @@ function Entries({ rows, api, onChange }: { rows: Row[]; api: Api; onChange: () 
                       type="button"
                       disabled={busy}
                       onClick={() => void remove(r.id)}
-                      className="min-h-9 rounded-[14px] bg-[#0a84ff] px-3 text-xs font-semibold text-white disabled:opacity-40"
+                      className="min-h-9 rounded-full bg-bone px-3 text-xs font-semibold text-wall disabled:opacity-40"
                     >
                       Удалить
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirm(null)}
-                      className="min-h-9 rounded-full border border-white/20 px-3 text-xs text-paper"
+                      className="min-h-9 rounded-full border border-seam-2 px-3 text-xs text-bone"
                     >
                       Нет
                     </button>
@@ -1104,7 +1103,7 @@ function Entries({ rows, api, onChange }: { rows: Row[]; api: Api; onChange: () 
                     type="button"
                     onClick={() => setConfirm(r.id)}
                     aria-label={`Удалить запись ${money(r.amount, r.currency)} от ${dayLabel(r.day)}`}
-                    className="min-h-9 shrink-0 px-2 text-xs text-paper/60 hover:text-paper"
+                    className="min-h-9 shrink-0 px-2 text-xs text-bone-2 hover:text-bone"
                   >
                     Удалить
                   </button>
@@ -1119,7 +1118,7 @@ function Entries({ rows, api, onChange }: { rows: Row[]; api: Api; onChange: () 
         <button
           type="button"
           onClick={() => setLimit((n) => n + 20)}
-          className="mt-3 min-h-10 w-full rounded-full border border-white/15 text-sm text-paper/80"
+          className="mt-3 min-h-10 w-full rounded-full border border-seam-2 text-sm text-bone-2"
         >
           Показать ещё
         </button>
@@ -1142,7 +1141,7 @@ function Entries({ rows, api, onChange }: { rows: Row[]; api: Api; onChange: () 
 function ChartHead({ title, readout }: { title: string; readout: string }) {
   return (
     <div>
-      <p className="text-[13px] font-medium text-[#8e8e93]">{title}</p>
+      <p className="text-[13px] font-medium text-bone-2">{title}</p>
       <p aria-live="polite" className="mt-1 text-right text-sm font-semibold">
         {readout}
       </p>

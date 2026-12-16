@@ -257,45 +257,14 @@ html.motion [data-intro] {
 }
 
 /*
- * The Mini App's own ground.
+ * The Mini App is a window inside Telegram rather than a page in a browser.
  *
- * Two inherited rules need answering when the page is a window inside Telegram
- * rather than a page in a browser, and both are scoped by the marker MiniStage
- * sets rather than by an address, so the site is untouched.
- *
- * The body is light grey, which is right everywhere else and wrong behind a
- * black Mini App: the rubber-band at the end of a scroll would show a strip of
- * pale grey against Telegram's own dark chrome.
- *
- * And `scroll-behavior: smooth` fights the platform. Telegram reads a vertical
+ * `scroll-behavior: smooth` fights the platform. Telegram reads a vertical
  * drag as "close this window", and smooth scrolling keeps the page gliding
  * after the finger has stopped — so whether a swipe scrolls or closes becomes a
  * coin toss. `overscroll-behavior-y: contain` stops a scroll that reaches the
  * end from turning into that gesture by accident.
  */
-body:has([data-mini]) {
-  background: var(--color-void);
-}
-
-body:has([data-mini='client']) {
-  background: #000000;
-}
-
-body:has([data-mini='welcome']) {
-  background: #000000;
-}
-
-body:has([data-mini='admin']) {
-  background: #000000;
-}
-
-[data-mini='admin'],
-[data-mini='welcome'],
-[data-mini='client'] {
-  color-scheme: dark;
-  font-family: -apple-system, BlinkMacSystemFont, var(--font-inter), sans-serif;
-}
-
 html:has([data-mini]) {
   scroll-behavior: auto;
   overscroll-behavior-y: contain;
@@ -390,7 +359,7 @@ html:has([data-mini]) {
  *
  * The class names are older than this look (wall, bone, brass, hall, …) and
  * mean background, text, accent and the page column.
- * The admin and the Mini App keep the tokens at the top of this file.
+ * The tokens at the top of this file are the studio look from before it.
  * ==================================================================== */
 
 @custom-variant dark (&:where([data-tone='dark'], [data-tone='dark'] *));
@@ -460,7 +429,7 @@ html:has([data-mini]) {
  *   light  — cream ground, black ink, cherry button (the default)
  *   dark   — black band, cream ink, cream button (cherry is lost on black)
  *
- * Scoped to the site's body, so the Mini App keeps its own look.
+ * Scoped to the body the site and the Mini App share.
  */
 body.museum,
 .museum [data-tone] {
@@ -842,14 +811,12 @@ body.museum,
  * The computer and the phone of one project share this exact timing, so the
  * two screens travel down the same page together, like one site on two devices.
  */
-.museum .screen-drift,
-[data-mini] .screen-drift {
+.museum .screen-drift {
   animation: screen-drift 9s ease-in-out infinite alternate;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .museum .screen-drift,
-  [data-mini] .screen-drift {
+  .museum .screen-drift {
     animation: none;
   }
 }

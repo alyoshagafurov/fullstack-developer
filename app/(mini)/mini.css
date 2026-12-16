@@ -1,0 +1,97 @@
+/* What the Mini App adds to the site's look: Telegram's own bars, and a short list of links. */
+[data-mini] {
+  --tg-top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
+  --tg-bottom: calc(var(--tg-safe-area-inset-bottom, 0px) + var(--tg-content-safe-area-inset-bottom, 0px));
+}
+.mini-home .s-nav {
+  padding-top: var(--tg-top);
+}
+.mini-home .p-foot {
+  bottom: calc(112px + var(--tg-bottom));
+}
+.mini-home .e-sec {
+  padding-bottom: calc(clamp(72px, 9vw, 128px) + var(--tg-bottom));
+}
+@media (max-width: 700px) {
+  .aly26.mini-home .p-cta {
+    bottom: calc(20px + var(--tg-bottom));
+  }
+  /* the whole card is the link; without its button the phone gets the room */
+  .mini-home .h-card {
+    height: 560px;
+  }
+}
+.m-list {
+  padding-block: 40px;
+}
+.m-list a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 72px;
+  border-bottom: 1px solid var(--hair);
+  font: 800 22px / 1.2 var(--font-brand);
+  letter-spacing: -0.02em;
+  transition: opacity 0.2s;
+}
+.m-list a:active {
+  opacity: 0.5;
+}
+.m-list a:last-child {
+  border: 0;
+}
+.m-list small {
+  font: 600 15px / 1.2 var(--font-brand);
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.m-list svg {
+  margin-left: auto;
+  flex: none;
+}
+
+/* The dot's own steps in the forms: the line fills behind it. */
+.m-track {
+  position: relative;
+  height: 14px;
+  margin-right: 14px;
+}
+.m-track::before,
+.m-track i {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 0;
+  height: 2px;
+}
+.m-track::before {
+  width: calc(100% + 14px);
+  background: var(--hair);
+}
+.m-track i {
+  background: var(--ink);
+  transition: width 0.6s var(--ease-dot);
+}
+.m-seat {
+  position: absolute;
+  top: 0;
+  width: 14px;
+  height: 14px;
+}
+.m-dot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  background: var(--cherry);
+  transition: background 0.3s;
+}
+/* on the rating step the stars are the cherry thing */
+.m-dot[data-quiet] {
+  background: var(--ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .m-track i {
+    transition: none;
+  }
+}

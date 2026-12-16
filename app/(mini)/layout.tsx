@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from 'next';
-import '@fontsource-variable/onest';
 import '../globals.css';
-import { Inter, Inter_Tight } from 'next/font/google';
+import '../tokens.css';
+import './mini.css';
+import { brandFonts } from '@/lib/fonts';
 import { TelegramProvider } from '@/components/mini/telegram';
 import { site } from '@/lib/content/site';
 
@@ -36,13 +37,9 @@ export const viewport: Viewport = {
   maximumScale: 1,
   userScalable: false,
   interactiveWidget: 'resizes-content',
-  themeColor: '#050505',
-  colorScheme: 'dark',
+  themeColor: '#faf5ed',
+  colorScheme: 'light',
 };
-
-/* The site's two faces, so the Mini App reads as the same hand. */
-const interTight = Inter_Tight({ subsets: ['latin', 'cyrillic'], variable: '--font-inter-tight', display: 'swap' });
-const inter = Inter({ subsets: ['latin', 'cyrillic'], variable: '--font-inter', display: 'swap' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -58,8 +55,9 @@ export const metadata: Metadata = {
  */
 export default function MiniLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ru" className={`${inter.variable} ${interTight.variable}`}>
-      <body>
+    <html lang="ru" className={brandFonts}>
+      {/* `museum` is the site's body: the brand's colours and faces come with it */}
+      <body className="museum">
         <TelegramProvider>{children}</TelegramProvider>
       </body>
     </html>

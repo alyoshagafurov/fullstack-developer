@@ -30,21 +30,18 @@ export const visitorGreeting = [
   'Нажмите «Оставить заявку» — это 4 коротких вопроса, меньше минуты.',
   '',
   'Отвечаю лично, в течение дня.',
-  'Первый набросок — через 1–3 дня, оплата — только если понравится.',
+  'Первый набросок — через 2–3 дня, оплата — только если понравится.',
 ].join('\n');
 
 /*
- * The picture the greeting stands on: the site's first screen, as a card —
- * its headline, two of his sites, and the site's figures (ru.showroom.specs:
- * «1–3 дня до первого наброска», PROJECTS, «50% · оплата — только если
- * нравится»).
+ * The picture the greeting stands on: the home page's poster, «сказал —
+ * сделал.» over the cherry disc.
  *
- * Those words are baked into the image, so nothing keeps them in step with
- * site.ts: when the headline, PROJECTS or PROMISE change, the card is redrawn
- * and saved under a new name. A new name, not the same file overwritten —
- * Telegram caches a photo by its URL and would go on sending the old one.
+ * When the poster changes, the card is redrawn and saved under a new name. A
+ * new name, not the same file overwritten — Telegram caches a photo by its URL
+ * and would go on sending the old one.
  */
-export const welcomeCard = '/bot/welcome-v2.jpg';
+export const welcomeCard = '/bot/welcome-v3.jpg';
 
 /*
  * What Telegram shows in an empty chat before /start (up to 512 characters),
@@ -113,25 +110,25 @@ export const clientButtons = {
  * field: this message lands while that screen is still open, and two different
  * promises of when he will write, side by side, would make both less sure.
  */
-export const confirmation = `Заявка получена. ${briefCopyRu.done.personal} Первый набросок — через 1–3 дня после разговора, оплата — только если понравится.`;
+export const confirmation = `Заявка получена. ${briefCopyRu.done.personal} Первый набросок — через 2–3 дня после разговора, оплата — только если понравится.`;
 
-/** 14.3 — the notification, field by field, with his emoji. */
+/** 14.3 — the notification, field by field. */
 export const notification = {
-  title: '🔔 Новая заявка',
-  name: '👤 Имя клиента',
-  company: '🏢 Компания / проект',
-  projectType: '📌 Тип проекта',
-  description: '📝 Что нужно сделать',
-  goal: '🎯 Цель проекта',
-  features: '⚙️ Основные функции',
-  budget: '💰 Бюджет',
+  title: 'Новая заявка.',
+  name: 'Имя клиента',
+  company: 'Компания / проект',
+  projectType: 'Тип проекта',
+  description: 'Что нужно сделать',
+  goal: 'Цель проекта',
+  features: 'Основные функции',
+  budget: 'Бюджет',
   /** The form's «Что для вас сейчас важнее?» — Скорость / Качество / Цена. */
-  priority: '⚖️ Что важнее',
-  timeline: '📅 Желаемый срок',
-  contact: '📞 Контакт клиента',
-  extra: '💬 Вопросы и пожелания',
-  createdAt: '🕐 Дата и время отправки заявки',
-  source: '🌐 Источник заявки',
+  priority: 'Что важнее',
+  timeline: 'Желаемый срок',
+  contact: 'Контакт клиента',
+  extra: 'Вопросы и пожелания',
+  createdAt: 'Дата и время отправки заявки',
+  source: 'Источник заявки',
 } as const;
 
 /** 14.3 — the buttons under it. */

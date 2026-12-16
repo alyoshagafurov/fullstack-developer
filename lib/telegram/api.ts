@@ -2,7 +2,7 @@ import 'server-only';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { site } from '@/lib/content/site';
 import { botDescription, botShortDescription, clientCommands, ownerCommands } from '@/lib/telegram/texts';
-import { Api } from 'grammy';
+import { Api, InputFile } from 'grammy';
 
 /*
  * The raw Bot API client, shared by the bot's handlers and by the parts of the
@@ -64,6 +64,10 @@ export async function syncCommands(): Promise<number> {
   // The words in an empty chat and on the profile, in step with the greeting.
   await api.setMyDescription(botDescription).catch(() => undefined);
   await api.setMyShortDescription(botShortDescription).catch(() => undefined);
+  // The bot's face: the logo on cream (public/bot/avatar.jpg).
+  await api
+    .setMyProfilePhoto({ type: 'static', photo: new InputFile(new URL(`${site.url}/bot/avatar.jpg`)) })
+    .catch((error: Error) => console.warn(`[bot] profile photo failed: ${error?.constructor?.name ?? 'Error'}`));
 
   let scopes = 1;
   for (const id of adminIds()) {

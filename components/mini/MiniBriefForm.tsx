@@ -18,9 +18,10 @@ import { useBrief, type BriefSent } from '@/components/brief/useBrief';
 import {
   box,
   Choice,
+  Disc,
   hint,
   MiniStage,
-  primary,
+  Primary,
   problem,
   question,
   quiet,
@@ -57,11 +58,13 @@ const copy = briefCopyRu;
  */
 function Portrait() {
   return (
-    <span className="relative block size-28 overflow-hidden rounded-full bg-[#1c1c1e] ring-1 ring-white/15">
-      <Image src="/me/avatar.webp" alt={site.name} width={480} height={480} sizes="112px" loading="eager" className="size-full object-cover" />
+    <span className="relative block size-36 overflow-hidden rounded-full">
+      <Image src="/me/avatar.webp" alt={site.name} width={480} height={480} sizes="144px" loading="eager" className="size-full object-cover" />
     </span>
   );
 }
+
+const reveal = (el: HTMLElement | null) => el?.scrollIntoView({ block: 'center' });
 
 export function MiniBriefForm() {
   const { app, inside } = useTelegram();
@@ -157,8 +160,11 @@ export function MiniBriefForm() {
           </>
         }
       >
-        <div className="review-step flex flex-col items-center text-center">
-          <Portrait />
+        <div className="flex flex-col items-center text-center">
+          {/* the dot opens into the disc, his face in it */}
+          <Disc>
+            <Portrait />
+          </Disc>
           <div role="status" className="mt-8">
             <p className={question}>{copy.done.ready}</p>
             <p className={`${hint} mx-auto max-w-[19rem]`}>{copy.done.personal}</p>
@@ -175,11 +181,12 @@ export function MiniBriefForm() {
   const sendable = Boolean(method) && !checkContact(method, values.contact);
   const error = (text?: string) =>
     text ? (
-      <p role="alert" className={problem}>
+      // a long list hides its end behind the button: bring the complaint into view
+      <p role="alert" ref={reveal} className={problem}>
         {text}
       </p>
     ) : null;
-  const fieldLabel = 'mb-2 flex items-baseline gap-2 text-[0.9375rem] font-medium text-white';
+  const fieldLabel = 'mb-2 flex items-baseline gap-2 text-[0.9375rem] font-semibold text-bone';
   const pick = (field: 'projectType' | 'priority' | 'budget' | 'contactMethod', value: string) => {
     haptics.tap();
     set(field, value);
@@ -189,8 +196,8 @@ export function MiniBriefForm() {
   // Left out on the live Mini App until the project is named.
   const lastProject = visibleText(FORM_PLACEHOLDERS.lastProject.ru);
   const strip = lastProject ? (
-    <p className="inline-flex max-w-full items-center gap-2 rounded-full border border-white/10 px-3 py-1.5 text-[13px] leading-5 text-bone-3">
-      <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-white/50" />
+    <p className="inline-flex max-w-full items-center gap-2 rounded-full border border-seam-2 px-3 py-1.5 text-[13px] leading-5 text-bone-3">
+      <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-bone-3" />
       <span className="truncate">
         {copy.lastProject}: <span className="text-bone-2">{lastProject}</span>
       </span>
@@ -215,15 +222,15 @@ export function MiniBriefForm() {
         footer={
           <>
             {brief.formError && (
-              <p role="alert" className="mb-3 text-sm text-[#ff6961]">
+              <p role="alert" className="mb-3 text-sm font-semibold text-bone">
                 {brief.formError}
               </p>
             )}
             {/* The promise, once more, where they decide to send. */}
             {last && <p className="mb-2.5 text-center text-sm leading-snug text-bone-2">{copy.promise}</p>}
-            <button type="submit" disabled={brief.sending} className={primary}>
+            <Primary disabled={brief.sending}>
               {last ? (brief.sending ? copy.sending : copy.send) : copy.next}
-            </button>
+            </Primary>
             {step > 0 && (
               <div className="mt-1 flex justify-center">
                 <button type="button" onClick={brief.back} className={quiet}>

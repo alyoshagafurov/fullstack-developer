@@ -176,13 +176,8 @@ export function TelegramProvider({ children }: { children: React.ReactNode }) {
             );
           }
 
-          /*
-           * Every screen is black now — the welcome, the request and review
-           * forms that follow it, and the owner's admin — so Telegram's own
-           * bars take the same black and the window reads as one surface, with
-           * no white flash between the welcome and the form.
-           */
-          const surface = '#000000';
+          // Telegram's own bars take the page's cream, so the window reads as one surface.
+          const surface = '#faf5ed';
           if (app.isVersionAtLeast('6.1')) {
             app.setBackgroundColor(surface);
             // An arbitrary hex only lands from 6.9; before that the two

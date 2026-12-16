@@ -24,7 +24,7 @@ const html = { parse_mode: 'HTML' as const };
 /** The buttons under a new-review notification. */
 export function moderationKeyboard(id: string): InlineKeyboard {
   return new InlineKeyboard()
-    .text('✅ Опубликовать', `rv:ok:${id}`)
+    .text('Опубликовать', `rv:ok:${id}`)
     .text('Отклонить', `rv:no:${id}`)
     .row()
     .webApp('Открыть в панели', `${site.url}/mini/admin?tab=reviews`);
@@ -50,8 +50,8 @@ async function reviewCard(index: number): Promise<{ text: string; keyboard: Inli
   const r = rows[i];
   const text = [
     r.rating ? `<b>${stars(r.rating)}</b>` : null,
-    `«${escapeHtml(r.text)}»`,
-    `— <b>${escapeHtml(r.name)}</b>${r.company ? ` · ${escapeHtml(r.company)}` : ''}`,
+    `<blockquote>${escapeHtml(r.text)}</blockquote>`,
+    `<b>${escapeHtml(r.name)}</b>${r.company ? ` · ${escapeHtml(r.company)}` : ''}`,
     `<i>${i + 1} из ${rows.length}</i>`,
   ]
     .filter(Boolean)
@@ -119,7 +119,7 @@ export async function reviewCallback(ctx: Context, data: string): Promise<boolea
     }
     revalidateSite('/', '/reviews');
 
-    const verdict = action === 'ok' ? '✅ Опубликован — уже на сайте и в боте' : '✕ Отклонён и удалён';
+    const verdict = action === 'ok' ? 'Опубликован — уже на сайте и в боте.' : 'Отклонён и удалён.';
     await ctx.answerCallbackQuery({ text: verdict });
     const message = ctx.callbackQuery?.message;
     const original = message && 'text' in message ? message.text : '';

@@ -70,7 +70,7 @@ export async function demoCall(command: string, payload: Record<string, unknown>
           { id: 'm1', amount: 4500, currency: 'TJS', day: day(-2), note: 'AutoShine — аванс' },
           { id: 'm2', amount: 300, currency: 'USD', day: day(-15), note: 'Бот для mimi' },
         ],
-        rates: null,
+        rates: { perUsd: { USD: 1, TJS: 10, RUB: 80 }, updatedAt: new Date().toISOString() },
         today: day(0),
       };
     case 'tasks':

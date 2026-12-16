@@ -41,18 +41,18 @@ type OpLike = { status: string; message?: string };
 
 /* ------------------------------------------------------------- styles -- */
 
-const card = 'rounded-[18px] bg-[#1c1c1e] p-4';
-const label = 'text-[13px] font-medium text-[#8e8e93]';
+const card = 'rounded-[18px] bg-wall-2 p-4';
+const label = 'text-[13px] font-medium text-bone-2';
 const action =
   'inline-flex min-h-11 items-center justify-center rounded-full px-4 text-sm font-medium transition-opacity disabled:opacity-40';
-const solid = `${action} bg-[#0a84ff] text-white hover:opacity-90`;
-const outline = `${action} bg-[#2c2c2e] text-white`;
+const solid = `${action} bg-bone text-wall hover:opacity-90`;
+const outline = `${action} border-[1.5px] border-seam-2 text-bone`;
 const field =
-  'w-full rounded-[12px] border border-transparent bg-[#2c2c2e] px-4 py-3 text-base text-paper outline-none placeholder:text-paper/45 focus:border-[#0a84ff]';
+  'w-full min-w-0 rounded-[12px] border border-seam-2 bg-wall px-4 py-3 text-base text-bone outline-none placeholder:text-bone-2 focus:border-bone';
 
 /* Same five-step ramp as Money.tsx's Days() heatmap, for the same reason: one
    monochrome vocabulary for "how much is here" across the whole admin. */
-const RAMP = ['#454543', '#717170', '#9e9e9a', '#cecec9', '#ffffff'];
+const RAMP = ['#b3aca2', '#8e877e', '#68625b', '#3b3733', '#000000'];
 
 /* ------------------------------------------------------------- helpers -- */
 
@@ -154,7 +154,7 @@ export function Calendar({ api }: { api: Api }) {
     };
   }, [call, nonce]);
 
-  if (error && !data) return <p className="py-8 text-center text-sm text-paper/70">{error}</p>;
+  if (error && !data) return <p className="py-8 text-center text-sm text-bone-2">{error}</p>;
   if (!data) return <AlySplash />;
 
   return <Board data={data} api={api} onChange={reload} />;
@@ -273,7 +273,7 @@ function MonthScreen({
             onPrevMonth();
           }}
           aria-label="Предыдущий месяц"
-          className="flex min-h-10 min-w-10 items-center justify-center rounded-full text-lg text-paper/60 hover:text-paper"
+          className="flex min-h-10 min-w-10 items-center justify-center rounded-full text-lg text-bone-2 hover:text-bone"
         >
           ‹
         </button>
@@ -285,14 +285,14 @@ function MonthScreen({
             onNextMonth();
           }}
           aria-label="Следующий месяц"
-          className="flex min-h-10 min-w-10 items-center justify-center rounded-full text-lg text-paper/60 hover:text-paper"
+          className="flex min-h-10 min-w-10 items-center justify-center rounded-full text-lg text-bone-2 hover:text-bone"
         >
           ›
         </button>
       </div>
 
       <div>
-        <div className="grid grid-cols-7 gap-1 text-center text-[0.6875rem] text-paper/45">
+        <div className="grid grid-cols-7 gap-1 text-center text-[0.6875rem] text-bone-2">
           {WEEKDAYS.map((w) => (
             <span key={w}>{w}</span>
           ))}
@@ -309,10 +309,10 @@ function MonthScreen({
                 onClick={() => onOpenDay(day)}
                 aria-label={`${fullDayLabel(day, false)}${n > 0 ? `: ${pluralTasks(n)}` : ''}`}
                 className={`flex aspect-square flex-col items-center justify-center gap-1 rounded-xl border text-sm transition-colors ${
-                  isToday ? 'border-paper' : 'border-transparent hover:border-white/15'
+                  isToday ? 'border-bone' : 'border-transparent hover:border-seam-2'
                 }`}
               >
-                <span className={isToday ? 'font-semibold text-paper' : 'text-paper/80'}>
+                <span className={isToday ? 'font-semibold text-bone' : 'text-bone-2'}>
                   {Number(day.slice(8))}
                 </span>
                 <span
@@ -421,7 +421,7 @@ function DayScreen({
 
   return (
     <div className="space-y-4">
-      <button type="button" onClick={onBack} className="text-sm text-paper/55 hover:text-paper">
+      <button type="button" onClick={onBack} className="text-sm text-bone-2 hover:text-bone">
         ← Месяц
       </button>
 
@@ -433,13 +433,13 @@ function DayScreen({
             onPrev();
           }}
           aria-label="Предыдущий день"
-          className="flex min-h-10 min-w-10 shrink-0 items-center justify-center text-lg text-paper/60 hover:text-paper"
+          className="flex min-h-10 min-w-10 shrink-0 items-center justify-center text-lg text-bone-2 hover:text-bone"
         >
           ‹
         </button>
         <p className="min-w-0 flex-1 text-center text-[0.9375rem] font-semibold">
           {fullDayLabel(day, day.slice(0, 4) !== today.slice(0, 4))}
-          {isToday && <span className="ml-2 text-xs font-normal text-paper/55">сегодня</span>}
+          {isToday && <span className="ml-2 text-xs font-normal text-bone-2">сегодня</span>}
         </p>
         <button
           type="button"
@@ -448,7 +448,7 @@ function DayScreen({
             onNext();
           }}
           aria-label="Следующий день"
-          className="flex min-h-10 min-w-10 shrink-0 items-center justify-center text-lg text-paper/60 hover:text-paper"
+          className="flex min-h-10 min-w-10 shrink-0 items-center justify-center text-lg text-bone-2 hover:text-bone"
         >
           ›
         </button>
@@ -471,27 +471,27 @@ function DayScreen({
                 onEdit(task);
               }}
               className={`block w-full rounded-2xl border px-4 py-3 text-left transition-colors ${
-                task.active ? 'border-white/12 bg-white/[0.03] hover:border-paper' : 'border-white/8 bg-transparent'
+                task.active ? 'border-seam bg-wall-2 hover:border-bone' : 'border-seam bg-transparent'
               }`}
             >
               <p
                 className={`text-[1.125rem] leading-tight font-bold tracking-[-0.01em] ${
-                  task.active ? 'text-paper' : 'text-paper/40'
+                  task.active ? 'text-bone' : 'text-bone-2'
                 }`}
               >
                 {task.title}
               </p>
-              <p className="tabular mt-1 text-sm text-paper/55">
+              <p className="tabular mt-1 text-sm text-bone-2">
                 {String(task.startHour).padStart(2, '0')}:00–{String(task.endHour % 24).padStart(2, '0')}:00
                 {task.dayTo === null && ' · Ежедневно'}
                 {!task.active && ' · На паузе'}
               </p>
-              {task.note && <p className="mt-1.5 text-sm text-paper/70">{task.note}</p>}
+              {task.note && <p className="mt-1.5 text-sm text-bone-2">{task.note}</p>}
             </button>
           ))}
         </div>
       ) : (
-        <p className="text-sm text-paper/45">Пока ничего не запланировано — коснитесь часа ниже.</p>
+        <p className="text-sm text-bone-2">Пока ничего не запланировано — коснитесь часа ниже.</p>
       )}
 
       <p className={label}>По часам</p>
@@ -500,10 +500,10 @@ function DayScreen({
         {HOURS.map((h) => (
           <div
             key={h}
-            className="group absolute inset-x-0 flex items-start gap-2 border-t border-white/8"
+            className="group absolute inset-x-0 flex items-start gap-2 border-t border-seam"
             style={{ top: h * ROW, height: ROW }}
           >
-            <span className="w-11 shrink-0 pt-0.5 text-right text-[0.6875rem] text-paper/40">
+            <span className="w-11 shrink-0 pt-0.5 text-right text-[0.6875rem] text-bone-2">
               {String(h).padStart(2, '0')}:00
             </span>
             <button
@@ -518,7 +518,7 @@ function DayScreen({
               {!occupiedHours.has(h) && (
                 <span
                   aria-hidden
-                  className="text-base leading-none text-paper/15 transition-colors group-active:text-paper/60"
+                  className="text-base leading-none text-bone-2 transition-colors group-active:text-bone-2"
                 >
                   +
                 </span>
@@ -530,7 +530,7 @@ function DayScreen({
         {nowMinute !== null && (
           <div
             aria-hidden
-            className="pointer-events-none absolute right-0 left-11 h-px bg-[#ff453a]"
+            className="pointer-events-none absolute right-0 left-11 h-px bg-bone"
             style={{ top: (nowMinute / 60) * ROW }}
           />
         )}
@@ -545,7 +545,7 @@ function DayScreen({
             }}
             aria-label={`${task.title}, с ${task.startHour} до ${task.endHour}${task.active ? '' : ', на паузе'}`}
             className={`absolute overflow-hidden rounded-lg border px-2 py-1 text-left text-xs transition-colors ${
-              task.active ? 'border-white/20 bg-white/[0.06] hover:border-paper' : 'border-white/10 bg-transparent text-paper/40'
+              task.active ? 'border-seam-2 bg-wall-3 hover:border-bone' : 'border-seam bg-transparent text-bone-2'
             }`}
             style={{
               top: task.startHour * ROW + 2,
@@ -555,7 +555,7 @@ function DayScreen({
             }}
           >
             <span className="block truncate font-medium">{task.title}</span>
-            {task.dayTo === null && <span className="text-paper/55"> · Ежедневно</span>}
+            {task.dayTo === null && <span className="text-bone-2"> · Ежедневно</span>}
           </button>
         ))}
       </div>
@@ -703,7 +703,7 @@ function TaskForm({
 
   return (
     <div className="space-y-6">
-      <button type="button" onClick={onCancel} className="text-sm text-paper/55 hover:text-paper">
+      <button type="button" onClick={onCancel} className="text-sm text-bone-2 hover:text-bone">
         ← Назад
       </button>
 
@@ -736,12 +736,12 @@ function TaskForm({
         <div className={`${card} space-y-4`}>
           <p className={label}>Когда</p>
 
-          <label className="flex items-center gap-2 text-sm text-paper/80">
+          <label className="flex items-center gap-2 text-sm text-bone-2">
             <input
               type="checkbox"
               checked={daily}
               onChange={(e) => setDaily(e.target.checked)}
-              className="size-5 rounded border-white/30 bg-transparent accent-paper"
+              className="size-5 rounded border-seam-2 bg-transparent accent-black"
             />
             Ежедневно, без даты окончания
           </label>
@@ -754,7 +754,7 @@ function TaskForm({
                 type="button"
                 onClick={() => chooseDay(today)}
                 className={`min-h-8 rounded-full border px-3 text-xs transition-colors ${
-                  dayFrom === today ? 'border-paper bg-[#0a84ff] text-white' : 'border-white/15 text-paper/60'
+                  dayFrom === today ? 'border-bone bg-bone text-wall' : 'border-seam-2 text-bone-2'
                 }`}
               >
                 Сегодня
@@ -763,33 +763,33 @@ function TaskForm({
                 type="button"
                 onClick={() => chooseDay(addDays(today, 1))}
                 className={`min-h-8 rounded-full border px-3 text-xs transition-colors ${
-                  dayFrom === addDays(today, 1) ? 'border-paper bg-[#0a84ff] text-white' : 'border-white/15 text-paper/60'
+                  dayFrom === addDays(today, 1) ? 'border-bone bg-bone text-wall' : 'border-seam-2 text-bone-2'
                 }`}
               >
                 Завтра
               </button>
             </div>
 
-            <div className="mt-2 flex items-start gap-2">
-              <div className="flex-1">
+            <div className="mt-2 flex flex-wrap items-start gap-2">
+              <div className="min-w-[9.5rem] flex-1">
                 <p className={label}>{daily ? 'Начиная с' : 'С какого дня'}</p>
                 <input
                   type="date"
                   value={dayFrom}
                   max={daily ? undefined : dayTo}
                   onChange={(e) => setDayFrom(e.target.value)}
-                  className={`${field} mt-1.5 [color-scheme:dark]`}
+                  className={`${field} mt-1.5 `}
                 />
               </div>
               {!daily && (
-                <div className="flex-1">
+                <div className="min-w-[9.5rem] flex-1">
                   <p className={label}>По какой день</p>
                   <input
                     type="date"
                     value={dayTo}
                     min={dayFrom}
                     onChange={(e) => setDayTo(e.target.value)}
-                    className={`${field} mt-1.5 [color-scheme:dark]`}
+                    className={`${field} mt-1.5 `}
                   />
                 </div>
               )}
@@ -811,7 +811,7 @@ function TaskForm({
                 ))}
               </select>
             </div>
-            <span aria-hidden className="mt-5 text-paper/30">
+            <span aria-hidden className="mt-5 text-bone-2">
               →
             </span>
             <div className="flex-1">
@@ -830,16 +830,16 @@ function TaskForm({
             </div>
           </div>
 
-          <p className="border-t border-white/10 pt-3 text-sm text-paper/60">{summary}</p>
+          <p className="border-t border-seam pt-3 text-sm text-bone-2">{summary}</p>
         </div>
 
         <div className={`${card} space-y-3`}>
-          <label className="flex items-center gap-2 text-sm text-paper/80">
+          <label className="flex items-center gap-2 text-sm text-bone-2">
             <input
               type="checkbox"
               checked={remind}
               onChange={(e) => setRemind(e.target.checked)}
-              className="size-5 rounded border-white/30 bg-transparent accent-paper"
+              className="size-5 rounded border-seam-2 bg-transparent accent-black"
             />
             Напоминание в боте
           </label>
@@ -857,7 +857,7 @@ function TaskForm({
                       setLeadMinutes(m);
                     }}
                     className={`min-h-9 rounded-full border px-3 text-sm transition-colors ${
-                      leadMinutes === m ? 'border-paper bg-[#0a84ff] text-white' : 'border-white/15 text-paper/70'
+                      leadMinutes === m ? 'border-bone bg-bone text-wall' : 'border-seam-2 text-bone-2'
                     }`}
                   >
                     {reminderLabel[m]}
@@ -874,7 +874,7 @@ function TaskForm({
       </button>
 
       {initial.mode === 'edit' && task && (
-        <div className="flex flex-wrap items-center gap-2 border-t border-white/10 pt-4">
+        <div className="flex flex-wrap items-center gap-2 border-t border-seam pt-4">
           <button type="button" disabled={busy} onClick={() => void toggle()} className={`${outline} flex-1`}>
             {task.active ? 'Поставить на паузу' : 'Включить'}
           </button>
@@ -884,7 +884,7 @@ function TaskForm({
                 type="button"
                 disabled={busy}
                 onClick={() => void remove()}
-                className="min-h-11 rounded-[14px] bg-[#0a84ff] px-4 text-sm font-semibold text-white disabled:opacity-40"
+                className="min-h-11 rounded-full bg-bone px-4 text-sm font-semibold text-wall disabled:opacity-40"
               >
                 Удалить
               </button>
@@ -896,7 +896,7 @@ function TaskForm({
             <button
               type="button"
               onClick={() => setConfirmDelete(true)}
-              className="min-h-11 px-3 text-sm text-paper/60 hover:text-paper"
+              className="min-h-11 px-3 text-sm text-bone-2 hover:text-bone"
             >
               Удалить
             </button>
@@ -905,7 +905,7 @@ function TaskForm({
       )}
 
       {problem && (
-        <p role="alert" className="text-center text-sm text-paper/70">
+        <p role="alert" className="text-center text-sm text-bone-2">
           {problem}
         </p>
       )}

@@ -247,8 +247,7 @@ async function ownerText(ctx: Context, text: string): Promise<boolean> {
 
 async function visitorStart(ctx: Context): Promise<void> {
   /*
-   * The greeting stands on a card — the site's first screen, its headline and
-   * two of his sites — so the chat opens the way the site does. Should Telegram
+   * The greeting stands on a card — the site's poster — so the chat opens the way the site does. Should Telegram
    * fail to fetch the picture, the same words go out as plain text.
    *
    * It no longer reads the price list: the owner's greeting quotes no prices,
@@ -418,8 +417,8 @@ async function relayToOwner(ctx: Context, chatId: string, text: string, answered
   if (admins.size === 0) return;
   const from = ctx.from;
   const who = `${escapeHtml(from?.first_name ?? '')}${from?.username ? ` (@${escapeHtml(from.username)})` : ''}`;
-  const head = answered ? '🔥 Спросили — бот уже ответил' : escapeHtml(glue.from);
-  const relay = `<b>${head}</b> ${who} · ${relayTag(chatId)}\n\n${escapeHtml(text)}`;
+  const head = answered ? 'Спросили — бот уже ответил.' : escapeHtml(glue.from);
+  const relay = `<b>${head}</b> ${who} · ${relayTag(chatId)}\n\n<blockquote>${escapeHtml(text)}</blockquote>`;
   await Promise.all([...admins].map((id) => sendWithRetry(id, relay)));
 }
 
