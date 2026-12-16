@@ -58,7 +58,7 @@ export function LocalHero({
             </ol>
           </nav>
           <p className="text-[0.9375rem] font-medium text-bone-2 md:text-[1.0625rem]">{eyebrow}</p>
-          <h1 id="local-title" className={`${display} mt-4 text-[clamp(2.75rem,7vw,6rem)] leading-[0.98]`}>
+          <h1 id="local-title" className={`${display} mt-4 text-[clamp(2.25rem,5.4vw,5rem)] leading-[0.98]`}>
             {title}
           </h1>
           <p className="mt-6 max-w-[34rem] text-[clamp(1.0625rem,1.5vw,1.25rem)] leading-relaxed text-bone-2">{sub}</p>
@@ -108,7 +108,7 @@ export function LocalWho({ title, body, more, moreHref }: { title: string; body:
     <section data-tone="dark" aria-labelledby="who-title" className="bg-wall pb-24 text-bone md:pb-36">
       <div className="hall">
         <div className="grid gap-10 border-t border-seam pt-16 md:grid-cols-12 md:gap-12 md:pt-24">
-          <h2 id="who-title" data-fade className={`${display} text-[clamp(2.5rem,5.4vw,5rem)] leading-[1.02] md:col-span-7`}>
+          <h2 id="who-title" data-fade className={`${display} text-[clamp(2rem,4.2vw,4rem)] leading-[1.02] md:col-span-7`}>
             {title}
           </h2>
           <div data-fade className="md:col-span-5 md:pt-3">
@@ -166,7 +166,7 @@ export function LocalServices({
     <section id="services" data-tone="light" aria-labelledby="services-title" className="scroll-mt-16 bg-wall py-24 text-bone md:py-36">
       <div className="hall grid gap-10 md:grid-cols-12 md:gap-12">
         <div data-fade className="md:col-span-4">
-          <h2 id="services-title" className={`${display} text-[clamp(2.5rem,5vw,4.5rem)] leading-[1.02]`}>
+          <h2 id="services-title" className={`${display} text-[clamp(2rem,4.2vw,4rem)] leading-[1.02]`}>
             {title}
           </h2>
           <p className="mt-5 max-w-sm text-[1.0625rem] leading-relaxed text-bone-2">{note}</p>
@@ -196,7 +196,7 @@ export function LocalServices({
                       {row.title}
                     </Link>
                   </h3>
-                  <span className="text-right text-[1.0625rem] font-medium text-(--price) tabular-nums md:text-lg">{row.price}</span>
+                  <span className="text-right text-[1.0625rem] font-medium figures tabular-nums md:text-lg">{row.price}</span>
                   <p className="col-span-2 max-w-[48ch] text-[0.9375rem] leading-snug text-bone-2">{row.tagline}</p>
                   {row.term && (
                     <p className="col-span-2 text-[0.875rem] text-bone-3">
@@ -256,7 +256,7 @@ export function LocalWork({
     <section data-tone="dark" aria-labelledby="local-work-title" className="bg-wall py-24 text-bone md:py-36">
       <div className="hall">
         <div data-fade className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <h2 id="local-work-title" className={`${display} text-[clamp(2.5rem,5.4vw,5rem)] leading-none`}>
+          <h2 id="local-work-title" className={`${display} text-[clamp(2rem,4.2vw,4rem)] leading-none`}>
             {title}
           </h2>
           <p className="max-w-sm text-[clamp(1.0625rem,1.4vw,1.25rem)] leading-snug text-bone-2 md:text-right">{note}</p>
@@ -308,7 +308,7 @@ export function LocalFaq({ title, note, faq }: { title: string; note: string; fa
     <section data-tone="light" aria-labelledby="faq-title" className="bg-wall py-24 text-bone md:py-36">
       <div className="hall grid gap-10 md:grid-cols-12 md:gap-12">
         <div data-fade className="md:col-span-4">
-          <h2 id="faq-title" className={`${display} text-[clamp(2.5rem,5vw,4.5rem)] leading-[1.02]`}>
+          <h2 id="faq-title" className={`${display} text-[clamp(2rem,4.2vw,4rem)] leading-[1.02]`}>
             {title}
           </h2>
           <p className="mt-5 max-w-sm text-[1.0625rem] leading-relaxed text-bone-2">{note}</p>
@@ -370,7 +370,7 @@ export function LocalClosing({
             sizes="96px"
             className="mx-auto mb-8 size-20 rounded-full object-cover ring-1 ring-white/15 md:size-24"
           />
-          <h2 id="local-final-title" className={`${display} mx-auto max-w-[17ch] text-[clamp(2.25rem,5.6vw,5.5rem)] leading-[1.02]`}>
+          <h2 id="local-final-title" className={`${display} mx-auto max-w-[17ch] text-[clamp(2rem,4.6vw,4.5rem)] leading-[1.02]`}>
             {title}
           </h2>
           <p className="mx-auto mt-6 max-w-xl text-[clamp(1.0625rem,1.6vw,1.375rem)] leading-relaxed text-bone-2">{sub}</p>

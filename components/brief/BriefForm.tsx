@@ -34,7 +34,7 @@ import * as kit from '@/components/forms/kit';
 
 /* kit.fieldSmall, with an ink edge on focus instead of kit's blue one. */
 const field =
-  'w-full rounded-[12px] border border-transparent bg-wall-2 px-4 py-3.5 text-left text-base leading-relaxed text-bone outline-none transition-[background-color,border-color,box-shadow] duration-200 placeholder:text-bone-3 focus:border-bone focus:bg-wall focus:shadow-[0_0_0_4px_rgb(0_0_0/0.06)] md:px-5';
+  'w-full rounded-[12px] border border-transparent bg-wall-2 px-4 py-3.5 text-left text-base leading-relaxed text-bone outline-none transition-[background-color,border-color,box-shadow] duration-200 placeholder:text-bone-3 focus:border-bone focus:bg-wall md:px-5';
 
 /* A choice: ink fill and a tick when picked, a give under the finger when pressed. */
 const tile = (on: boolean) =>

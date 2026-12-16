@@ -1,21 +1,9 @@
 'use client';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import {
-  motion,
-  animate,
-  useAnimationFrame,
-  useInView,
-  useMotionValue,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-  useVelocity,
-  wrap,
-  type MotionValue,
-} from 'motion/react';
+import { motion, animate, useInView, useReducedMotion } from 'motion/react';
 import { Logo } from '@/components/ui/Logo';
 import { Voices, type Voice } from '@/components/home/Voices';
+import { LiveDot, Stop } from '@/components/home/LiveDot';
 import { useRow } from '@/components/home/useRow';
 import { RowNav } from '@/components/home/RowNav';
 import { site, PROJECTS } from '@/lib/content/site';
@@ -43,7 +31,8 @@ const links = [
   ['WhatsApp', 'https://wa.me/' + contact.whatsapp],
   ['Instagram', 'https://instagram.com/' + contact.instagram],
 ] as const;
-const ease = [0.22, 1, 0.36, 1] as const;
+// the brand's curve: slow start, quick middle, soft stop (app/tokens.css, --ease-dot)
+const ease = [0.65, 0, 0.15, 1] as const;
 
 function Chevron() {
   return (
@@ -59,114 +48,28 @@ function Arrow({ external }: { external?: boolean }) {
     </svg>
   );
 }
-/** A four-point spark, drawn, for the ribbons. */
-function Spark() {
-  return (
-    <svg className="spark" viewBox="0 0 24 24" aria-hidden>
-      <path d="M12 0c.9 6.6 4.4 10.4 12 12-7.6 1.6-11.1 5.4-12 12-.9-6.6-4.4-10.4-12-12C7.6 10.4 11.1 6.6 12 0Z" />
-    </svg>
-  );
-}
-
-/*
- * The headline: small and quiet, the big thing on this screen is the work.
- * Words between asterisks are black, the rest hairline; near the cursor the
- * weights trade places, so the type breathes under the hand.
+/**
+ * «сказал — сделал.» over the cherry disc, as on the owner's poster.
+ *
+ * Two copies of the phrase lie exactly on top of each other: black on the
+ * page, and cream inside a cherry layer cut to a circle by clip-path. Where
+ * the circle crosses a letter, the letter changes colour. As the page opens
+ * the circle grows out of a dot (studio.css, p-disc).
  */
-const LIGHT = 220,
-  HEAVY = 860;
-function Poster({ lines, label, still }: { lines: string[]; label: string; still: boolean }) {
-  const box = useRef<HTMLHeadingElement>(null);
-
-  // the weights follow the pointer
-  useEffect(() => {
-    const h = box.current;
-    if (!h || still || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    const letters = [...h.querySelectorAll<HTMLElement>('.p-l')];
-    let frame = 0,
-      px = -1e4,
-      py = -1e4;
-    const paint = () => {
-      frame = 0;
-      for (const l of letters) {
-        const r = l.getBoundingClientRect();
-        const d = Math.hypot(r.left + r.width / 2 - px, r.top + r.height / 2 - py);
-        const near = Math.max(0, 1 - d / 260);
-        const base = l.dataset.k ? HEAVY : LIGHT;
-        const w = base + ((l.dataset.k ? LIGHT : HEAVY) - base) * near * near;
-        l.style.fontVariationSettings = `'wght' ${Math.round(w)}`;
-      }
-    };
-    const move = (e: PointerEvent) => {
-      px = e.clientX;
-      py = e.clientY;
-      if (!frame) frame = requestAnimationFrame(paint);
-    };
-    const leave = () => {
-      px = py = -1e4;
-      if (!frame) frame = requestAnimationFrame(paint);
-    };
-    window.addEventListener('pointermove', move, { passive: true });
-    document.addEventListener('pointerleave', leave);
-    return () => {
-      window.removeEventListener('pointermove', move);
-      document.removeEventListener('pointerleave', leave);
-      cancelAnimationFrame(frame);
-    };
-  }, [still, lines.join('|')]);
-
-  let n = 0;
-  return (
-    <h1 ref={box} className="p-title" aria-label={label}>
-      {lines.map((line, i) => (
-        <span key={i} className="p-row" aria-hidden>
-          {line.split(/(\*[^*]+\*)/).map((part, j) => {
-            const key = part.startsWith('*');
-            const text = key ? part.slice(1, -1) : part;
-            return [...text].map((ch, c) => {
-              const d = n++;
-              if (ch === ' ') return <span key={`${j}-${c}`}> </span>;
-              const end = ch === '.' && i === lines.length - 1;
-              return (
-                <span
-                  key={`${j}-${c}`}
-                  className={'p-l' + (end ? ' dot' : '')}
-                  data-k={key ? 1 : undefined}
-                  style={{
-                    fontVariationSettings: `'wght' ${key ? HEAVY : LIGHT}`,
-                    animationDelay: `${0.1 + d * 0.022}s`,
-                  }}
-                >
-                  {ch}
-                </span>
-              );
-            });
-          })}
-        </span>
-      ))}
-    </h1>
+function Slogan({ lines }: { lines: [string, string] }) {
+  const words = (
+    <span className="p-words">
+      <span>{lines[0]}</span>
+      <span>{lines[1]}</span>
+    </span>
   );
-}
-
-/** Two ribbons that cross: the facts on the accent, the directions on graphite. Both lean into the scroll. */
-function Ribbon({ items, speed, tone, flow }: { items: string[]; speed: number; tone: 'hot' | 'dim'; flow: MotionValue<number> }) {
-  const x = useMotionValue(0);
-  const track = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
-  useAnimationFrame((_, delta) => {
-    if (reduced || !track.current) return;
-    const half = track.current.scrollWidth / 2;
-    const move = speed * (delta / 1000) * (1 + Math.min(Math.abs(flow.get()), 5));
-    x.set(wrap(-half, 0, x.get() - move));
-  });
-  const row = items.flatMap((item, i) => [<span key={'t' + i}>{item}</span>, <Spark key={'s' + i} />]);
   return (
-    <div className={'r-band ' + tone} aria-hidden>
-      <motion.div ref={track} className="r-track" style={{ x }}>
-        <div>{row}</div>
-        <div>{row}</div>
-      </motion.div>
-    </div>
+    <>
+      <p className="p-layer">{words}</p>
+      <div className="p-layer p-disc" aria-hidden>
+        {words}
+      </div>
+    </>
   );
 }
 
@@ -178,20 +81,23 @@ function Rail({
   count,
   head,
   children,
+  intro,
   t,
-  onPointerMove,
 }: {
   count: number;
   head: ReactNode;
+  intro: ReactNode;
   children: ReactNode;
   t: (r: string, e: string, g: string) => string;
-  onPointerMove: (e: React.PointerEvent) => void;
 }) {
   const row = useRow(count);
   return (
-    <section id="work" className="h-sec" aria-label={t('Работы', 'Work', 'Корҳо')} onPointerMove={onPointerMove}>
+    <section id="work" className="h-sec" aria-label={t('Работы', 'Work', 'Корҳо')}>
       <div className="s-wrap h-head">
         {head}
+      </div>
+      {intro}
+      <div className="s-wrap h-tools">
         <RowNav at={row.at} count={count} go={row.go} className="h-nav" labels={[t('Назад', 'Previous', 'Пеш'), t('Дальше', 'Next', 'Баъдӣ')]} />
       </div>
       <div ref={row.ref} className="h-track">
@@ -269,7 +175,6 @@ function Cover({ work, title }: { work: Work; title: string }) {
 
 type Props = {
   locale: Locale;
-  fonts: string;
   works: Work[];
   reviews: Voice[];
   brief: { main: BriefCopy; tg: BriefCopy };
@@ -281,19 +186,39 @@ function Count({ to, still }: { to: number; still: boolean }) {
   useEffect(() => {
     const el = ref.current;
     if (!seen || still || !el) return;
-    const run = animate(0, to, { duration: 1.6, ease, onUpdate: (v) => (el.textContent = String(Math.round(v))) });
-    return () => run.stop();
+    // it keeps the width of the final number: the sign beside it stands still
+    const { style } = el;
+    const free = () => (style.display = style.width = style.textAlign = '');
+    const { width } = el.getBoundingClientRect();
+    Object.assign(style, { display: 'inline-block', width: `${width}px`, textAlign: 'right' });
+    const run = animate(0, to, { duration: 1.6, ease, onUpdate: (v) => (el.textContent = String(Math.round(v))), onComplete: free });
+    return () => {
+      run.stop();
+      free();
+    };
   }, [seen, still, to]);
   return <span ref={ref}>{to}</span>;
 }
 
-export function Studio({ locale, fonts, works, reviews, brief }: Props) {
+/** The last frame of everything the brand makes: the logo, and the live dot drops into it. */
+function End({ line }: { line: string }) {
+  return (
+    <section className="e-sec">
+      <div className="s-wrap">
+        <Logo className="" />
+        <p>{line}</p>
+      </div>
+    </section>
+  );
+}
+
+export function Studio({ locale, works, reviews, brief }: Props) {
   const [lang, setLang] = useState<Lang>(locale);
   const t = (r: string, e: string, g: string) => (lang === 'ru' ? r : lang === 'tg' ? g : e);
   const [menu, setMenu] = useState(false),
     [languages, setLanguages] = useState(false),
     [stuck, setStuck] = useState(false),
-    [label, setLabel] = useState<string | null>(null),
+    [dark, setDark] = useState(false),
     [pin, setPin] = useState<'open' | 'dot' | 'gone'>('open');
   const reduced = !!useReducedMotion();
   const ask = useRef<HTMLDialogElement>(null);
@@ -303,11 +228,6 @@ export function Studio({ locale, fonts, works, reviews, brief }: Props) {
     setAsking(true);
     ask.current?.showModal();
   }
-  const cx = useSpring(0, { stiffness: 500, damping: 40, mass: 0.4 }),
-    cy = useSpring(0, { stiffness: 500, damping: 40, mass: 0.4 });
-  const { scrollY } = useScroll();
-  const flow = useTransform(useSpring(useVelocity(scrollY), { damping: 50, stiffness: 300 }), (v) => v / 600);
-
   useEffect(() => {
     const check = () => {
       setStuck(window.scrollY > 40);
@@ -319,6 +239,14 @@ export function Studio({ locale, fonts, works, reviews, brief }: Props) {
         return !!r && r.top < middle && r.bottom > middle;
       };
       const last = document.querySelector('.z-sec')?.getBoundingClientRect().top ?? Infinity;
+      // black is lost on black: over a black band the button turns cream
+      const under = window.innerHeight - 52;
+      setDark(
+        [...document.querySelectorAll('.aly26 [data-tone="dark"]')].some((el) => {
+          const r = el.getBoundingClientRect();
+          return r.top < under && r.bottom > under;
+        }),
+      );
       setPin(last < window.innerHeight * 0.7 ? 'gone' : window.scrollY < 60 || at('.n-sec') || at('.f-sec') ? 'open' : 'dot');
     };
     const key = (e: KeyboardEvent) => {
@@ -346,37 +274,30 @@ export function Studio({ locale, fonts, works, reviews, brief }: Props) {
     ['#about', t('Обо мне', 'About', 'Дар бораи ман')],
     ['#contact', t('Контакты', 'Contact', 'Тамос')],
   ];
-  const lines =
+  const slogan: [string, string] =
+    lang === 'ru' ? ['сказал —', 'сделал.'] : lang === 'tg' ? ['гуфтам —', 'кардам.'] : ['said —', 'done.'];
+  // The page's h1 is a plain sentence; its joints (", " and " and ") are drawn as dots.
+  const services =
     lang === 'ru'
-      ? ['Делаю *сайты*, *магазины*', 'и *боты*, которые', '*работают* на вас.']
+      ? (['Сайты', ', ', 'интернет-магазины', ' и ', 'Telegram-боты', ' в Душанбе'] as const)
       : lang === 'tg'
-        ? ['Месозам *сомонаҳо*,', '*мағозаҳо* ва *ботҳо*,', 'ки барои шумо', '*кор* мекунанд.']
-        : ['I build *websites*, *stores*', 'and *bots* that', '*work* for you.'];
+        ? (['Сомонаҳо', ', ', 'мағозаҳои онлайн', ' ва ', 'ботҳои Telegram', ' дар Душанбе'] as const)
+        : (['Websites', ', ', 'online stores', ' and ', 'Telegram bots', ' in Dushanbe'] as const);
   const kinds: Record<string, [string, string]> = {
     autoshine: ['AutoShine', t('Магазин автокосметики', 'Car care store', 'Мағозаи автокосметика')],
     arusdomod: ['ArusDomod', t('Свадебные наряды', 'Bridal wear', 'Либосҳои арӯсӣ')],
     mimi: ['mimi', t('Сайт маркетингового агентства', 'Marketing agency website', 'Сомонаи агентии маркетинг')],
     forma: ['FORMA', t('Мебельный магазин', 'Furniture store', 'Мағозаи мебел')],
   };
-  const facts = [
-    `${PROJECTS} ${t('проектов', 'projects', 'лоиҳа')}`,
-    t('Душанбе и за рубежом', 'Dushanbe and abroad', 'Душанбе ва хориҷа'),
-    t('3 языка', '3 languages', '3 забон'),
-    t('Черновик за 2–3 дня бесплатно', 'Free draft in 2–3 days', 'Тарҳ дар 2–3 рӯз ройгон'),
-    t('Предоплата 50% — если понравилось', '50% upfront — only if you like it', '50% пешпардохт — агар писанд ояд'),
-  ];
-  const directions = [
-    t('Сайты', 'Websites', 'Сомонаҳо'),
-    t('Интернет-магазины', 'Online stores', 'Мағозаҳои онлайн'),
-    t('Telegram-боты', 'Telegram bots', 'Ботҳои Telegram'),
-    'Mini Apps',
-    t('Приложения и CRM', 'Apps and CRM', 'Барномаҳо ва CRM'),
+  const facts: [ReactNode, string][] = [
+    [<><Count to={parseInt(PROJECTS)} still={reduced} /><Stop at="facts" sign>+</Stop></>, t('проектов', 'projects', 'лоиҳа')],
+    [<Count to={4} still={reduced} />, t('года во фрилансе', 'years freelancing', 'сол дар фриланс')],
+    [null, t('Душанбе и за рубежом', 'Dushanbe and abroad', 'Душанбе ва хориҷа')],
+    [<Count to={3} still={reduced} />, t('языка', 'languages', 'забон')],
   ];
   const numbers: [ReactNode, string][] = [
-    [<><Count to={parseInt(PROJECTS)} still={reduced} />+</>, t('проектов сделано', 'projects done', 'лоиҳа анҷом шуд')],
-    [<Count to={3} still={reduced} />, t('языка: русский, таджикский, английский', 'languages: Russian, Tajik, English', 'забон: русӣ, тоҷикӣ, англисӣ')],
     ['2–3', t('дня до бесплатного черновика', 'days to a free draft', 'рӯз то тарҳи ройгон')],
-    [<><Count to={50} still={reduced} />%</>, t('предоплата — только если черновик понравился', 'upfront — only if you like the draft', 'пешпардохт — танҳо агар тарҳ писанд ояд')],
+    [<><Count to={50} still={reduced} /><Stop at="percent" sign>%</Stop></>, t('предоплата — только если черновик понравился', 'upfront — only if you like the draft', 'пешпардохт — танҳо агар тарҳ писанд ояд')],
   ];
   const faq = [
     [
@@ -440,15 +361,15 @@ export function Studio({ locale, fonts, works, reviews, brief }: Props) {
   const rise = reduced
     ? {}
     : {
-        initial: { opacity: 0, y: 32 },
+        initial: { opacity: 0, y: 24 },
         whileInView: { opacity: 1, y: 0 },
         viewport: { once: true, margin: '0px 0px -10% 0px' },
-        transition: { duration: 0.9, ease },
+        transition: { duration: 0.8, ease },
       };
 
   return (
     <div
-      className={'aly26 ' + fonts}
+      className="aly26"
       lang={lang}
       id="top"
       onClick={(e) => {
@@ -463,8 +384,8 @@ export function Studio({ locale, fonts, works, reviews, brief }: Props) {
     >
       <header className={'s-nav' + (stuck || menu ? ' solid' : '')}>
         <div className="s-wrap">
-          <a href="#top" className="s-logo" aria-label="aly" onClick={() => setMenu(false)}>
-            <Logo priority />
+          <a href="#top" className="s-logo" aria-label="aly." onClick={() => setMenu(false)}>
+            <Logo drop className="" />
           </a>
           <nav id="s-menu" className={menu ? 'open' : ''} aria-label={t('Разделы', 'Sections', 'Бахшҳо')}>
             {nav.map(([href, title]) => (
@@ -517,88 +438,90 @@ export function Studio({ locale, fonts, works, reviews, brief }: Props) {
 
       <main>
         <section className="p-hero">
-          <div className="s-wrap p-stage">
-            <Poster lines={lines} label={lines.join(' ').replace(/\*/g, '')} still={reduced} />
-            <a href="#work" className="p-fan" aria-label={t('Смотреть работы', 'See the work', 'Дидани корҳо')}>
-              {works.map((w, i) => (
-                <span key={w.id} className="p-shot" style={{ '--i': i, '--n': works.length } as React.CSSProperties}>
-                  <picture>
-                    <source media="(max-width: 900px)" srcSet={`/cases/top/${w.id}-phone.webp`} />
-                    <img src={`/cases/top/${w.id}-desktop.webp`} alt="" width={1200} height={750} />
-                  </picture>
-                </span>
-              ))}
-              <span className="p-fan-tag">
-                {t('Работы', 'Work', 'Корҳо')} <b>{works.length}</b>
-                <Arrow />
-              </span>
-            </a>
-            <a href="#about" className="p-who">
-              <span className="a-avatar">
-                <img alt="" src="/me/blue-street.webp" width={44} height={44} />
-              </span>
-              <span>
-                <b>{t('Алишер Гафуров', 'Alisher Gafurov', 'Алишер Ғафуров')}</b>
-                {t('Открыт для проектов · Душанбе', 'Available for projects · Dushanbe', 'Лоиҳа қабул мекунам · Душанбе')}
-              </span>
-            </a>
-            <a className="p-cta" data-pin={pin} href={start} aria-label={discuss}>
-              <span>{discuss}</span>
-              <i>
-                <Arrow />
-              </i>
-            </a>
+          <div className={'p-stage ' + lang}>
+            <Slogan lines={slogan} />
+            <Stop at="hero" />
+            <div className="s-wrap p-foot">
+              <h1>
+                {services[0]}
+                <i>{services[1]}</i>
+                {services[2]}
+                <i>{services[3]}</i>
+                {services[4]}
+                <span className="sr-only">{services[5]}</span>
+              </h1>
+              <a className="p-cta" data-pin={pin} data-dark={dark || undefined} href={start} aria-label={discuss}>
+                <span>{discuss}</span>
+                <i>
+                  <Arrow />
+                </i>
+              </a>
+            </div>
           </div>
         </section>
 
-        <div className="r-cross">
-          <Ribbon items={directions} speed={-40} tone="dim" flow={flow} />
-          <Ribbon items={facts} speed={60} tone="hot" flow={flow} />
-          <p className="sr-only">{facts.join('. ')}</p>
-        </div>
+        <section className="s-wrap" aria-label={t('Коротко', 'In short', 'Кӯтоҳ')}>
+          <ul className="k-row">
+            {facts.map(([figure, caption]) => (
+              <li key={caption}>
+                {figure && <b>{figure}</b>}
+                <span>{caption}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
 
         <Rail
           count={works.length}
           t={t}
-          onPointerMove={(e) => {
-            cx.set(e.clientX);
-            cy.set(e.clientY);
-          }}
           head={
-            <h2>
-              {t('Работы', 'Work', 'Корҳо')}
-              <sup>{works.length}</sup>
-            </h2>
+            <>
+              <h2>
+                {t('Работы', 'Work', 'Корҳо')}
+                <Stop at="work">
+                  <span>{t('сделано.', 'done.', 'кардам.')}</span>
+                </Stop>
+              </h2>
+              <p className="h-total">
+                <b>{PROJECTS}</b> {t('проектов', 'projects', 'лоиҳа')}
+              </p>
+            </>
+          }
+          intro={
+            <motion.div className="s-wrap" aria-hidden {...rise}>
+              <div className="p-fan">
+                {works.map((w, i) => (
+                  <span key={w.id} className="p-shot" style={{ '--i': i, '--n': works.length } as React.CSSProperties}>
+                    <picture>
+                      <source media="(max-width: 900px)" srcSet={`/cases/top/${w.id}-phone.webp`} />
+                      <img src={`/cases/top/${w.id}-desktop.webp`} alt="" width={1200} height={750} loading="lazy" />
+                    </picture>
+                  </span>
+                ))}
+              </div>
+            </motion.div>
           }
         >
-          {works.map((w, i) => {
+          {works.map((w) => {
             const [title, kind] = kinds[w.id];
             const href = w.href && !w.external ? localePath(locale, w.href) : (w.href ?? undefined);
-            const cursor = w.external ? t('Открыть сайт', 'Open site', 'Кушодан') : t('Смотреть', 'View', 'Дидан');
             return (
               <article key={w.id} className="h-card">
                 <a
                   href={href}
                   {...(w.external ? { target: '_blank', rel: 'noreferrer' } : {})}
                   className="c-card"
-                  onPointerEnter={(e) => {
-                    cx.jump(e.clientX);
-                    cy.jump(e.clientY);
-                    setLabel(cursor);
-                  }}
-                  onPointerLeave={() => setLabel(null)}
                 >
                   <div className="c-text">
                     <div>
-                      <span className="h-num">{String(i + 1).padStart(2, '0')}</span>
                       <h3>{title}</h3>
                       <p>
                         {kind}
-                        {w.concept ? <em>{t('концепт', 'concept', 'консепт')}</em> : w.year && <span> · {w.year}</span>}
+                        {w.concept ? ' · ' + t('концепт', 'concept', 'консепт') : w.year && ' · ' + w.year}
                       </p>
                     </div>
                     <span className="c-go">
-                      {cursor}
+                      {t('Смотреть', 'View', 'Дидан')}
                       <Arrow external={w.external} />
                     </span>
                   </div>
@@ -610,21 +533,11 @@ export function Studio({ locale, fonts, works, reviews, brief }: Props) {
             );
           })}
         </Rail>
-        <motion.div
-          className="w-cursor"
-          aria-hidden
-          style={{ x: cx, y: cy }}
-          animate={{ scale: label ? 1 : 0, opacity: label ? 1 : 0 }}
-          transition={{ duration: 0.3, ease }}
-        >
-          <span>{label}</span>
-        </motion.div>
 
-
-        <section className="n-sec" aria-label={t('Цифры', 'Numbers', 'Рақамҳо')}>
+        <section className="n-sec" data-tone="dark" aria-label={t('Цифры', 'Numbers', 'Рақамҳо')}>
           <div className="s-wrap n-grid">
             {numbers.map(([value, caption], i) => (
-              <motion.div key={i} className="n-item" {...rise} transition={{ duration: 0.9, ease, delay: i * 0.08 }}>
+              <motion.div key={i} className="n-item" {...rise} initial={reduced ? undefined : { opacity: 0 }} whileInView={reduced ? undefined : { opacity: 1 }} transition={{ duration: 0.9, ease, delay: i * 0.08 }}>
                 <b>{value}</b>
                 <span>{caption}</span>
               </motion.div>
@@ -634,35 +547,43 @@ export function Studio({ locale, fonts, works, reviews, brief }: Props) {
 
         <section id="about" className="a-sec">
           <div className="s-wrap a-grid">
-            <motion.figure className="a-big" {...rise}>
-              <img
-                src="/me/blue-street.webp"
-                alt={t('Алишер с ноутбуком в кафе на улице', 'Alisher with his laptop at a street café', 'Алишер бо ноутбук дар қаҳвахонаи кӯча')}
-                width={1400}
-                height={2489}
-                loading="lazy"
-              />
-            </motion.figure>
+            <div className="a-photo">
+              <Stop at="about" />
+              <motion.figure className="a-big" {...rise}>
+                <img
+                  src="/me/blue-street.webp"
+                  alt={t('Алишер с ноутбуком в кафе на улице', 'Alisher with his laptop at a street café', 'Алишер бо ноутбук дар қаҳвахонаи кӯча')}
+                  width={1400}
+                  height={2489}
+                  loading="lazy"
+                />
+              </motion.figure>
+            </div>
             <div className="a-text">
               <motion.p className="a-name" {...rise}>
                 {t('Алишер Гафуров', 'Alisher Gafurov', 'Алишер Ғафуров')}
               </motion.p>
               <motion.p className="a-line" {...rise}>
+                {t('Живу в Душанбе. Мне нравится ', 'Based in Dushanbe. I like going the whole way ', 'Дар Душанбе зиндагӣ мекунам. Ба ман маъқул аст, ки тамоми роҳро ')}
+                <em>{t('самому', 'myself', 'худам')}</em>
                 {t(
-                  'Живу в Душанбе. Мне нравится самому пройти весь путь — от идеи за кофе до готового сайта.',
-                  'Based in Dushanbe. I like going the whole way myself — from an idea over coffee to the finished site.',
-                  'Дар Душанбе зиндагӣ мекунам. Ба ман маъқул аст, ки тамоми роҳро худам тай кунам — аз ғоя сари қаҳва то сомонаи тайёр.',
+                  ' пройти весь путь — от идеи за кофе до готового сайта.',
+                  ' — from an idea over coffee to the finished site.',
+                  ' тай кунам — аз ғоя сари қаҳва то сомонаи тайёр.',
                 )}
               </motion.p>
-              <motion.figure className="a-small" {...rise}>
-                <img
-                  src="/me/call.webp"
-                  alt={t('Алишер на созвоне', 'Alisher on a call', 'Алишер ҳангоми суҳбат')}
-                  width={1125}
-                  height={2000}
-                  loading="lazy"
-                />
-              </motion.figure>
+              <div className="a-small">
+                <Stop at="call" />
+                <motion.figure {...rise}>
+                  <img
+                    src="/me/call.webp"
+                    alt={t('Алишер на созвоне', 'Alisher on a call', 'Алишер ҳангоми суҳбат')}
+                    width={1125}
+                    height={2000}
+                    loading="lazy"
+                  />
+                </motion.figure>
+              </div>
             </div>
           </div>
         </section>
@@ -686,19 +607,19 @@ export function Studio({ locale, fonts, works, reviews, brief }: Props) {
           </div>
         </section>
 
-        <section id="contact" className="z-sec" aria-labelledby="contact-title">
+        <section id="contact" className="z-sec" data-tone="dark" aria-labelledby="contact-title">
           <div className="s-wrap">
             <h2 id="contact-title" className="z-title">
-              <span>{t('Есть', 'Got a', 'Лоиҳа')}</span>
-              <span>{t('проект?', 'project?', 'доред?')}</span>
+              {t('Есть проект?', 'Got a project?', 'Лоиҳа доред?')}
             </h2>
             <div className="z-foot">
-              <a className="z-cta" href={start}>
-                <span>{discuss}</span>
-                <i>
-                  <Arrow />
-                </i>
-              </a>
+                <a className="z-cta" href={start}>
+                  <span>{discuss}</span>
+                  <i>
+                    <Stop at="ask" />
+                    <Arrow />
+                  </i>
+                </a>
               <div className="z-links">
                 {links.map(([name, href]) => (
                   <a key={name} href={href} target="_blank" rel="noreferrer">
@@ -710,6 +631,8 @@ export function Studio({ locale, fonts, works, reviews, brief }: Props) {
             </div>
           </div>
         </section>
+
+        <End line={t('сайты, которые продают', 'websites that sell', 'сомонаҳое, ки мефурӯшанд')} />
       </main>
 
       <dialog
@@ -731,8 +654,10 @@ export function Studio({ locale, fonts, works, reviews, brief }: Props) {
         </div>
       </dialog>
 
+      <LiveDot />
+
       <footer className="s-wrap s-foot">
-        <span>© 2026 aly</span>
+        <span>© 2026 aly.</span>
         <nav aria-label={t('Ещё', 'More', 'Дигар')}>
           {[
             ['/services', t('Услуги и цены', 'Services and prices', 'Хизматҳо ва нархҳо')],

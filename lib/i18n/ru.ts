@@ -1,5 +1,5 @@
 import { briefCopyRu } from '@/lib/content/brief';
-import { genderLabel, reviewQuestions } from '@/lib/content/review';
+import { reviewQuestions } from '@/lib/content/review';
 import { PROJECTS, PROMISE } from '@/lib/content/site';
 import type { Dictionary } from './en';
 
@@ -386,7 +386,7 @@ export const ru: Dictionary = {
     personTitle: ['Один человек.', 'Весь проект.'],
     personScript: 'Алишер',
     personNote:
-      `Идея, дизайн, код, сервер и запуск. Ничего не передаю «другому парню». ${PROJECTS} проектов для клиентов из Таджикистана и других стран, 3–4 года в работе.`,
+      `Идея, дизайн, код, сервер и запуск. Ничего не передаю «другому парню». ${PROJECTS} проектов для клиентов из Таджикистана и других стран, 4 года в работе.`,
     personMore: 'Подробнее обо мне',
     draftTitle: ['Первый набросок', 'за 2–3 дня'],
     draftScript: 'а дальше решаем',
@@ -429,7 +429,7 @@ export const ru: Dictionary = {
     ],
     more: 'Подробнее обо мне',
     facts: [
-      { label: 'Опыт', value: '3–4 года' },
+      { label: 'Опыт', value: '4 года' },
       { label: 'Где', value: 'Таджикистан' },
       { label: 'Клиенты', value: 'Со всего мира — Upwork, Kwork и напрямую' },
       { label: 'Команда', value: 'Только я — вы говорите напрямую с тем, кто делает работу' },
@@ -755,7 +755,7 @@ export const ru: Dictionary = {
     eyebrow: 'Отзывы',
     title: 'Что говорят клиенты',
     newMetaTitle: 'Оставить отзыв',
-    newMetaDescription: 'Пять вопросов о работе: имя, компания, отзыв, оценка и фото.',
+    newMetaDescription: 'Четыре вопроса о работе: имя, компания, отзыв и оценка.',
     newTitle: 'Оставить отзыв',
   },
 
@@ -765,9 +765,7 @@ export const ru: Dictionary = {
       company: reviewQuestion('company'),
       text: reviewQuestion('text'),
       rating: reviewQuestion('rating'),
-      gender: reviewQuestion('gender'),
     },
-    genders: { male: genderLabel.male, female: genderLabel.female },
     errors: {
       nameShort: 'Как вас зовут?',
       nameLong: 'Слишком длинное имя',
@@ -775,7 +773,6 @@ export const ru: Dictionary = {
       textShort: 'Расскажите чуть подробнее — хотя бы пару предложений',
       textLong: 'Слишком длинно — до 1200 знаков',
       rating: 'Поставьте оценку',
-      gender: 'Выберите фото',
       check: 'Проверьте этот ответ',
       failed: 'Не получилось отправить. Попробуйте ещё раз.',
       offline: 'Интернет пропал. Проверьте связь и нажмите ещё раз.',

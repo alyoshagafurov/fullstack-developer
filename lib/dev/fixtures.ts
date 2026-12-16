@@ -172,10 +172,10 @@ export const devCases: CaseRow[] = [
 export const devTestimonials: TestimonialRow[] = [
   {
     "id": "dev-t0",
-    "name": "Maftuna",
-    "company": "mimi agency",
-    "role": "SEO",
-    "text": "Довольны результатом. Умеют работать в команде, быстро понимают какие правки надо внести. Все очень красиво, в нашем И стиле . В короткие сроки сдали проект, респект вам",
+    "name": "Хуршед",
+    "company": "rentacatop.tj",
+    "role": null,
+    "text": "Хазор рахмат барои Алишер. Разработчики реально зур хела коромона осон кад , вахтшда спорид проекта ябори дига хазор рахмат ба хама тавсия мекнм",
     "avatarUrl": null,
     "rating": 5,
     "gender": null,
@@ -183,6 +183,72 @@ export const devTestimonials: TestimonialRow[] = [
   },
   {
     "id": "dev-t1",
+    "name": "Собир",
+    "company": "ArusDomod",
+    "role": null,
+    "text": "Рахмати калон барои сайти кадаги хеле тез , ва хушру , Алишер ба хама тавсия медихам рахмати калон ябори дигар",
+    "avatarUrl": null,
+    "rating": 5,
+    "gender": null,
+    "caseSlug": null
+  },
+  {
+    "id": "dev-t2",
+    "name": "Marhabo",
+    "company": "Forma",
+    "role": null,
+    "text": "Очень хороший разработчик делает все быстро отвечает на сообщения быстро сделал все прекрасно удобно и надежно спасибо от компании Forma",
+    "avatarUrl": null,
+    "rating": 5,
+    "gender": null,
+    "caseSlug": null
+  },
+  {
+    "id": "dev-t3",
+    "name": "ISRAILOV",
+    "company": null,
+    "role": null,
+    "text": "Спасибо Алишеру , за такую прекрасную работу , сделал все очень красиво понятно и удобно буду с ним дальше работать , доступные цены для такой работы очень быстро и надежно. От Рентакар❤️",
+    "avatarUrl": null,
+    "rating": 5,
+    "gender": null,
+    "caseSlug": null
+  },
+  {
+    "id": "dev-t4",
+    "name": "Rasul Israilov",
+    "company": "Dom.tj",
+    "role": null,
+    "text": "Очень хороший специалист своего дела все быстро четко идеально всегда на связи отвечает быстро и хорошо",
+    "avatarUrl": null,
+    "rating": 5,
+    "gender": null,
+    "caseSlug": null
+  },
+  {
+    "id": "dev-t5",
+    "name": "Muhammad Emomzoda",
+    "company": null,
+    "role": null,
+    "text": "Хочу оставить отзыв о работе Алишера. Он отлично справился с разработкой сайта и сделал всё именно так, как я просил. Все мои пожелания и детали были учтены, а результат полностью соответствует моим ожиданиям.",
+    "avatarUrl": null,
+    "rating": 5,
+    "gender": null,
+    "caseSlug": null
+  },
+  {
+    "id": "dev-t6",
+    "name": "Maftuna",
+    "company": "SEO, mimi agency",
+    "role": null,
+    "text": "Довольны результатом. Умеют работать в команде, быстро понимают какие правки надо внести. Все очень красиво, в нашем\nИ стиле . В короткие сроки сдали проект, респект вам",
+    "avatarUrl": null,
+    "rating": 5,
+    "gender": null,
+    "caseSlug": null
+  },
+  {
+    "id": "dev-t7",
     "name": "Rasul",
     "company": "mimi",
     "role": "Видеограф",
@@ -193,7 +259,7 @@ export const devTestimonials: TestimonialRow[] = [
     "caseSlug": null
   },
   {
-    "id": "dev-t2",
+    "id": "dev-t8",
     "name": "Ирина",
     "company": null,
     "role": null,
@@ -204,40 +270,40 @@ export const devTestimonials: TestimonialRow[] = [
     "caseSlug": null
   },
   {
-    "id": "dev-t3",
+    "id": "dev-t9",
     "name": "Romane Robb",
-    "company": "Стартапер из Франции",
-    "role": "Стартапер",
-    "text": "The work was excellent, delivered on time and exactly as I wanted. Very professional communication and great attention to detail. I highly recommend working with Alisher. I will definitely work with him again on future projects.",
+    "company": "Стартапер, Стартапер из Франции",
+    "role": null,
+    "text": "The work was excellent, delivered on time and exactly as I wanted. Very professional communication and great attention to detail.\nI highly recommend working with Alisher. I will definitely work with him again on future projects.",
     "avatarUrl": null,
     "rating": 5,
     "gender": null,
     "caseSlug": null
   },
   {
-    "id": "dev-t4",
+    "id": "dev-t10",
     "name": "Абубакр",
     "company": null,
     "role": null,
-    "text": "В плане результата все понравилось , самое главное что ты разбираешься в своей сфере и сам подсказывал что мне сделать и как будет лучше. Спасибо, было комфортно работать с тобой",
+    "text": "В плане результата все понравилось , самое главное что ты разбираешься в своей сфере и сам подсказывал что мне сделать и как будет лучше\nСпасибо, было комфортно работать с тобой",
     "avatarUrl": null,
     "rating": 5,
     "gender": null,
     "caseSlug": null
   },
   {
-    "id": "dev-t5",
+    "id": "dev-t11",
     "name": "ibrohim_1986",
     "company": "MARDAKSHOP",
     "role": "SEO",
     "text": "Реальный профессионал. Действительно быстро работает. Качественно. 100% продолжу работу с ним.",
     "avatarUrl": null,
-    "rating": 5,
+    "rating": 4,
     "gender": null,
     "caseSlug": null
   },
   {
-    "id": "dev-t6",
+    "id": "dev-t12",
     "name": "SergeyVladov",
     "company": "Pivobar",
     "role": "Бизнесмен",

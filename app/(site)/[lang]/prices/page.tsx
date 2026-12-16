@@ -75,7 +75,7 @@ export default async function PricesPage() {
                 <span className="order-last col-span-2 text-sm text-bone-3 md:order-none md:col-span-1">
                   {service.term}
                 </span>
-                <span className="text-right text-base font-medium text-(--price) tabular-nums md:text-lg">
+                <span className="text-right text-base font-medium figures tabular-nums md:text-lg">
                   {price(service.price) ?? t.common.priceOnRequest}
                 </span>
               </Link>

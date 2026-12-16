@@ -488,7 +488,7 @@ export const en = {
     personTitle: ['One person.', 'The whole project.'],
     personScript: 'Alisher',
     personNote:
-      `Idea, design, code, server and launch. Nothing is handed to “another guy”. ${PROJECTS} projects for clients in Tajikistan and abroad, 3–4 years in the work.`,
+      `Idea, design, code, server and launch. Nothing is handed to “another guy”. ${PROJECTS} projects for clients in Tajikistan and abroad, 4 years in the work.`,
     personMore: 'More about me',
     draftTitle: ['First draft', 'in 2–3 days'],
     draftScript: 'then we decide',
@@ -536,7 +536,7 @@ export const en = {
     ],
     more: 'More about me',
     facts: [
-      { label: 'Experience', value: '3–4 years' },
+      { label: 'Experience', value: '4 years' },
       { label: 'Based in', value: 'Tajikistan' },
       { label: 'Clients', value: 'All over the world — Upwork, Kwork and direct' },
       { label: 'Team', value: 'Just me — you talk straight to the person doing the work' },
@@ -887,9 +887,7 @@ export const en = {
         placeholder: 'What you needed and what came out of it',
       },
       rating: { question: 'How many stars would you give?' },
-      gender: { question: 'Which photo should go next to it?', hint: 'One of two standard photos' },
     } as Record<string, { question: string; hint?: string; placeholder?: string }>,
-    genders: { male: 'Man', female: 'Woman' },
     errors: {
       nameShort: 'What’s your name?',
       nameLong: 'That name is too long',
@@ -897,7 +895,6 @@ export const en = {
       textShort: 'Tell me a bit more — at least a couple of sentences',
       textLong: 'Too long — 1200 characters max',
       rating: 'Pick a rating',
-      gender: 'Pick a photo',
       check: 'Please check this answer',
       failed: 'Couldn’t send it. Please try again.',
       offline: 'Looks like you’re offline. Check your connection and try again.',

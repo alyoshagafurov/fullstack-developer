@@ -1,0 +1,58 @@
+/*
+ * aly. — the brand's tokens, from brand/tokens.json. The only place on the
+ * public site where a colour, a face or a radius is named; everything else
+ * refers to these. Rules of use: brand/README.md.
+ */
+:root,
+[data-theme='cream'],
+.museum [data-tone='light'] {
+  --ground: #faf5ed;
+  --ink: #000000;
+  --cherry: #651815;
+  --cream: #faf5ed;
+  --black: #000000;
+  --muted: #5e5852;
+  /* hairlines and quiet surfaces: ink over ground, never a colour of their own */
+  --hair: color-mix(in srgb, var(--ink) 16%, var(--ground));
+  --soft: color-mix(in srgb, var(--ink) 6%, var(--ground));
+  --edge: color-mix(in srgb, var(--ink) 38%, var(--ground));
+}
+[data-theme='black'],
+.museum [data-tone='dark'] {
+  --ground: #000000;
+  --ink: #faf5ed;
+  --muted: #a8a29a;
+  --hair: color-mix(in srgb, var(--ink) 24%, var(--ground));
+  --soft: color-mix(in srgb, var(--ink) 12%, var(--ground));
+  --edge: color-mix(in srgb, var(--ink) 46%, var(--ground));
+}
+:root {
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-4: 32px;
+  --space-8: 64px;
+  --radius-dot: 9999px;
+  --radius-card: 24px;
+  --radius-none: 0px;
+  --font-brand: var(--font-montserrat), 'Montserrat', system-ui, sans-serif;
+  --font-numerals: var(--font-outfit), 'Outfit', var(--font-montserrat), system-ui, sans-serif;
+  /* slow start, quick middle, soft stop: the brand's one curve */
+  --ease-dot: cubic-bezier(0.65, 0, 0.15, 1);
+  /* the same soft stop for things that answer a hand */
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The dot falls into the logo: 0.5 s, once, as the page opens. */
+@keyframes dot-fall {
+  from {
+    transform: translateY(-900px);
+  }
+}
+.logo-drop .logo-dot {
+  animation: dot-fall 0.5s 0.15s var(--ease-dot) backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo-drop .logo-dot {
+    animation: none;
+  }
+}

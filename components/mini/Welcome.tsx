@@ -181,7 +181,7 @@ export function Welcome({ intro, from, works }: { intro: MiniIntro; from: string
        * browser, where a 1400px laptop mock-up would swallow the screen.
        */}
       <header className="mx-auto flex w-full max-w-[30rem] items-center justify-between px-5">
-        <Logo className="h-6 w-auto invert" priority />
+        <Logo className="h-6 w-auto text-white" />
         <span className="text-[13px] text-bone-3">Душанбе · RU · EN · TJ</span>
       </header>
 

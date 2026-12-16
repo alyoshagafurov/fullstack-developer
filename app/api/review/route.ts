@@ -98,7 +98,6 @@ export async function POST(request: Request) {
         company: data.company || null,
         text: data.text,
         rating: data.rating,
-        gender: data.gender,
         // Where it came from, so the owner can see it arrived from a Telegram
         // account rather than from an anonymous form.
         source: telegram ? 'telegram' : 'site',

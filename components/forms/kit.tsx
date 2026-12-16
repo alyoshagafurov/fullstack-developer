@@ -7,15 +7,15 @@
  * classes decide how they look, so the four of them cannot drift apart.
  */
 
-export const question = 'font-display font-semibold tracking-[-0.04em] text-balance text-[clamp(2rem,4.6vw,3.25rem)] leading-[1.06] text-bone';
+export const question = 'font-display font-black tracking-[-0.03em] text-balance text-[clamp(2rem,4.6vw,3.25rem)] leading-[1.06] text-bone';
 
 export const hint = 'mt-3 text-[1.0625rem] leading-relaxed text-bone-2 text-pretty';
 
 export const field =
-  'w-full rounded-[14px] border border-transparent bg-wall-2 px-5 py-4 text-left text-[1.0625rem] leading-relaxed text-bone outline-none transition-[background-color,border-color,box-shadow] duration-200 placeholder:text-bone-3 focus:border-bone focus:bg-wall focus:shadow-[0_0_0_4px_rgb(0_0_0/0.06)] md:px-6 md:py-5 md:text-[1.1875rem]';
+  'w-full rounded-[14px] border border-transparent bg-wall-2 px-5 py-4 text-left text-[1.0625rem] leading-relaxed text-bone outline-none transition-[background-color,border-color,box-shadow] duration-200 placeholder:text-bone-3 focus:border-bone focus:bg-wall md:px-6 md:py-5 md:text-[1.1875rem]';
 
 export const fieldSmall =
-  'w-full rounded-[12px] border border-transparent bg-wall-2 px-4 py-3.5 text-left text-base leading-relaxed text-bone outline-none transition-[background-color,border-color,box-shadow] duration-200 placeholder:text-bone-3 focus:border-bone focus:bg-wall focus:shadow-[0_0_0_4px_rgb(0_0_0/0.06)] md:px-5';
+  'w-full rounded-[12px] border border-transparent bg-wall-2 px-4 py-3.5 text-left text-base leading-relaxed text-bone outline-none transition-[background-color,border-color,box-shadow] duration-200 placeholder:text-bone-3 focus:border-bone focus:bg-wall md:px-5';
 
 export const label = 'mb-2 flex items-baseline gap-2 text-[0.9375rem] font-medium text-bone';
 
@@ -32,7 +32,7 @@ export const primary =
 
 export const back = 'min-h-11 px-2 text-[1.0625rem] text-bone-2 underline-offset-4 transition-colors hover:text-bone hover:underline';
 
-export const problem = 'mt-3 text-[0.9375rem] text-[#e30000]';
+export const problem = 'mt-3 text-[0.9375rem] font-semibold text-bone';
 
 export const fine = 'text-[0.8125rem] leading-relaxed text-bone-2';
 

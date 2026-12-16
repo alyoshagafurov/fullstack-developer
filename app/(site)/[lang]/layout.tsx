@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
 import '../../globals.css';
-import { display } from '@/lib/fonts';
+import '../../tokens.css';
+import { brandFonts } from '@/lib/fonts';
 import { SiteChrome } from '@/components/chrome/SiteChrome';
 import { Footer } from '@/components/chrome/Footer';
 import { GalleryMotion } from '@/components/museum/GalleryMotion';
@@ -29,14 +29,12 @@ import { cachedPriceList, startingPrice } from '@/lib/seo/services';
 
 export const dynamicParams = false;
 
-const inter = Inter({ subsets: ['latin', 'cyrillic'], variable: '--font-inter', display: 'swap' });
-
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
 }
 
 export const viewport: Viewport = {
-  themeColor: '#f9f5ec',
+  themeColor: '#faf5ed',
   colorScheme: 'light',
 };
 
@@ -85,7 +83,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   const structuredData = siteGraph({ t, priceRange: startingPrice(lang, t, await cachedPriceList(lang)) });
 
   return (
-    <html lang={lang} className={`${inter.variable} ${display.variable}`}>
+    <html lang={lang} className={brandFonts}>
       <body className="museum">
         <a
           href="#main"

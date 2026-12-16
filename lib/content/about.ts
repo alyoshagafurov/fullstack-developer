@@ -13,7 +13,7 @@ export const about = {
 
   /** 6.2, 6.3, 6.4 — the facts, set as plates */
   facts: [
-    { label: 'Опыт', value: '3–4 года' },
+    { label: 'Опыт', value: '4 года' },
     { label: 'Где', value: 'Таджикистан' },
     { label: 'Клиенты', value: 'Со всего мира — Upwork, Kwork и напрямую' },
     { label: 'Команда', value: 'Работаю один' },

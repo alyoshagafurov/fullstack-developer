@@ -3,9 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as kit from '@/components/forms/kit';
 import {
-  genders,
   reviewQuestions,
-  type Gender,
   type ReviewQuestionKey as Key,
 } from '@/lib/content/review';
 import { fill, type Locale } from '@/lib/i18n';
@@ -23,8 +21,8 @@ import type { Dictionary } from '@/lib/i18n/en';
  * drawn as a box, because a hairline under a blank line is a convention people
  * who fill in forms all day recognise and nobody else does.
  *
- * The five questions live in lib/content/review.ts: the Telegram Mini App asks
- * the same five, and the owner's invitation — what you needed, what was built —
+ * The questions live in lib/content/review.ts: the Telegram Mini App asks
+ * the same ones, and the owner's invitation — what you needed, what was built —
  * has to read identically wherever a client meets it.
  *
  * Validation is the schema's own rules, checked here per step so a mistake
@@ -43,7 +41,6 @@ export function ReviewForm({ lang, copy }: { lang: Locale; copy: ReviewCopy }) {
   const [text, setText] = useState('');
   const [rating, setRating] = useState(0);
   const [hover, setHover] = useState(0);
-  const [gender, setGender] = useState<Gender | ''>('');
 
   const [error, setError] = useState('');
   const [formError, setFormError] = useState('');
@@ -83,7 +80,6 @@ export function ReviewForm({ lang, copy }: { lang: Locale; copy: ReviewCopy }) {
       if (value.length > 1200) return errors.textLong;
     }
     if (current.key === 'rating' && rating < 1) return errors.rating;
-    if (current.key === 'gender' && !gender) return errors.gender;
     return '';
   }
 
@@ -115,7 +111,6 @@ export function ReviewForm({ lang, copy }: { lang: Locale; copy: ReviewCopy }) {
           company,
           text,
           rating,
-          gender,
           website: website.current?.value ?? '',
           startedAt: startedAt.current,
         }),
@@ -234,7 +229,7 @@ export function ReviewForm({ lang, copy }: { lang: Locale; copy: ReviewCopy }) {
                       setError('');
                     }}
                     className={`size-14 text-[2.5rem] leading-none transition-[color,transform] active:scale-90 md:size-16 md:text-[3rem] ${
-                      value <= (hover || rating) ? 'text-[#ff9f0a]' : 'text-wall-3'
+                      value <= (hover || rating) ? 'text-action' : 'text-wall-3'
                     }`}
                   >
                     ★
@@ -244,28 +239,6 @@ export function ReviewForm({ lang, copy }: { lang: Locale; copy: ReviewCopy }) {
             </fieldset>
           )}
 
-          {current.key === 'gender' && (
-            <fieldset>
-              <legend className="sr-only">{copy.photoLegend}</legend>
-              <div className="grid gap-2.5 sm:grid-cols-2">
-                {genders.map((value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    aria-pressed={gender === value}
-                    onClick={() => {
-                      setGender(value);
-                      setError('');
-                    }}
-                    className={kit.tile(gender === value)}
-                  >
-                    {copy.genders[value]}
-                    <kit.Tick on={gender === value} />
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-          )}
         </div>
 
         {error && (

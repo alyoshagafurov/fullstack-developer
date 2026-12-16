@@ -1,7 +1,6 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Metadata } from 'next';
-import { display } from '@/lib/fonts';
 import { getDictionary } from '@/lib/i18n/server';
 import { getPublishedCases, getTestimonials } from '@/lib/cases';
 import { pageMetadata } from '@/lib/seo/metadata';
@@ -65,15 +64,13 @@ export default async function HomePage() {
   return (
     <Studio
       locale={lang}
-      fonts={display.variable}
       works={works}
-      reviews={reviews.slice(0, 12).map(({ name, company, text, rating, gender }) => ({
+      reviews={reviews.map(({ name, company, text, rating }) => ({
         name,
         // the domain is misspelt in the admin; fix it there too and this line can go
         company: company?.replace('rentacatop.tj', 'rentacartop.tj') ?? null,
         text,
         rating,
-        gender,
       }))}
       // the booking form at the bottom; Tajik is chosen in the browser, so both come along
       brief={{ main: t.brief, tg: lang === 'ru' ? tajik(t.brief) : t.brief }}

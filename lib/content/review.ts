@@ -3,10 +3,8 @@ import { z } from 'zod';
 /*
  * A review left through the site.
  *
- * The owner asked for three things from a client: what they wrote, how many
- * stars, and whether to show the man's or the woman's photograph beside it.
- * The two photographs are the same on every review — his decision — so the
- * form never asks for a picture.
+ * What they wrote and how many stars. The card shows the client's initials:
+ * no stock portrait stands in for a real person.
  *
  * Nothing here is published on its own. A review lands unpublished and the
  * owner approves it in the admin, the same screen his own entries go through.
@@ -15,16 +13,6 @@ import { z } from 'zod';
 export const genders = ['male', 'female'] as const;
 export type Gender = (typeof genders)[number];
 
-export const genderLabel: Record<Gender, string> = { male: 'Мужчина', female: 'Женщина' };
-
-/**
- * The two avatar photographs, once the owner has generated and placed them.
- * Null until then: the card shows a monogram rather than a broken image.
- */
-export const avatarFile: Record<Gender, string | null> = {
-  male: '/avatars/man.webp',
-  female: '/avatars/woman.webp',
-};
 
 /**
  * The sentence that tells a client what to write, in the owner's own framing.
@@ -37,12 +25,12 @@ export const avatarFile: Record<Gender, string | null> = {
 export const reviewInvite = 'Расскажите, что вам было нужно и что aly для вас сделал.';
 
 /*
- * The five questions, one to a screen.
+ * The four questions, one to a screen.
  *
- * They moved out of components/reviews/ReviewForm.tsx when the same five got a
+ * They moved out of components/reviews/ReviewForm.tsx when the same ones got a
  * second surface in the Telegram Mini App. One list, two sets of chrome.
  */
-export type ReviewQuestionKey = 'name' | 'company' | 'text' | 'rating' | 'gender';
+export type ReviewQuestionKey = 'name' | 'company' | 'text' | 'rating';
 
 export type ReviewQuestion = {
   key: ReviewQuestionKey;
@@ -66,7 +54,6 @@ export const reviewQuestions: ReviewQuestion[] = [
     placeholder: 'Что было нужно и что получилось',
   },
   { key: 'rating', question: 'Сколько звёзд поставите?' },
-  { key: 'gender', question: 'Какое фото поставить рядом?', hint: 'Одно из двух постоянных' },
 ];
 
 export const reviewSchema = z.object({
@@ -78,7 +65,6 @@ export const reviewSchema = z.object({
     .min(20, 'Расскажите чуть подробнее — хотя бы пару предложений')
     .max(1200, 'Слишком длинно — до 1200 знаков'),
   rating: z.number().int().min(1, 'Поставьте оценку').max(5),
-  gender: z.enum(genders, { message: 'Выберите фото' }),
   website: z.literal('').optional(),
   startedAt: z.number().int().positive().optional(),
 });

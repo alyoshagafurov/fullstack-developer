@@ -117,10 +117,6 @@ export default async function CasePage({ params }: Params) {
       {/* The first screen, hung large. */}
       <section className="hall pb-24 md:pb-36">
         <figure data-fade className="relative pt-14">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -inset-x-[6%] top-0 bottom-[40%] bg-[radial-gradient(ellipse_40%_70%_at_50%_0%,rgb(255_236_204/0.16),transparent_72%)]"
-          />
           <div className="exhibit overflow-hidden">
             <Image
               src={first}
@@ -136,7 +132,7 @@ export default async function CasePage({ params }: Params) {
       </section>
 
       {(row.solution || row.result) && (
-        <section className="bg-wall-2 py-24 md:py-36">
+        <section className="border-t border-wall-3 py-24 md:py-36">
           <div className="hall grid gap-16 md:grid-cols-2 md:gap-10">
             {row.solution && (
               <div data-fade>
@@ -166,7 +162,7 @@ export default async function CasePage({ params }: Params) {
       {rest.length > 0 && (
         <section data-tone="dark" className="bg-wall py-24 md:py-36" aria-label={t.work.screens}>
         <div className="hall">
-          <ul className="grid gap-20 md:gap-32 lg:grid-cols-12">
+          <ul className="grid gap-y-20 md:gap-y-32 lg:grid-cols-12 lg:gap-x-6">
             {rest.map((shot, index) => (
               <li
                 key={shot}
@@ -199,7 +195,7 @@ export default async function CasePage({ params }: Params) {
           <Link href={localePath(lang, `/work/${next.slug}`)} className="group hall flex items-end justify-between gap-8 py-24 md:py-32">
             <span>
               <span className="block text-lg text-bone-2">{t.vitrine.next}</span>
-              <span className="hall-title mt-4 block text-[clamp(2.75rem,8vw,8rem)] transition-colors duration-500 group-hover:underline group-hover:decoration-brass group-hover:decoration-2 group-hover:underline-offset-8">
+              <span className="hall-title mt-4 block text-[clamp(2.25rem,6vw,6rem)] transition-colors duration-500 group-hover:underline group-hover:decoration-brass group-hover:decoration-2 group-hover:underline-offset-8">
                 {next.title}
               </span>
             </span>

@@ -99,7 +99,7 @@ export default async function ServicesPage() {
         return (
           <section
             key={hall.key}
-            className={`py-24 md:py-36 ${index % 2 === 0 ? 'bg-wall-2' : ''}`}
+            className={`py-24 md:py-36 border-t border-wall-3`}
             aria-labelledby={`hall-${hall.key}`}
           >
             <div className="hall grid gap-12 lg:grid-cols-12 lg:items-end">
@@ -114,7 +114,7 @@ export default async function ServicesPage() {
 
               <div className="lg:col-span-4 lg:text-right">
                 <p className="wall-note lg:ml-auto">{localizeService(lead, t).tagline}</p>
-                <p className="mt-5 text-base font-medium text-(--price)">
+                <p className="mt-5 text-base font-medium figures">
                   {[price(lead.price), lead.term].filter(Boolean).join(' · ')}
                 </p>
                 <div className="mt-8 flex flex-wrap gap-3 lg:justify-end">

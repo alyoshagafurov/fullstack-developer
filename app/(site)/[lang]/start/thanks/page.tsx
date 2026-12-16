@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { display } from '@/lib/fonts';
 import { localePath } from '@/lib/i18n';
 import { getDictionary } from '@/lib/i18n/server';
 import { site } from '@/lib/content/site';
@@ -50,7 +49,7 @@ export default async function ThanksPage() {
         </span>
 
         <h1
-          className={`${display.className} text-[clamp(5rem,21vw,20rem)] leading-[0.8] font-black uppercase tracking-[-0.02em]`}
+          className="mega"
         >
           {done.ready}
         </h1>
@@ -62,7 +61,7 @@ export default async function ThanksPage() {
             className="group inline-flex items-center justify-between gap-4 rounded-full bg-action py-2 pr-2 pl-7 font-medium text-wall md:justify-start"
           >
             {done.work}
-            <i className="grid size-12 place-items-center rounded-full bg-white text-[#660c0f] transition-transform duration-500 group-hover:-rotate-45">
+            <i className="grid size-12 place-items-center rounded-full bg-wall text-action transition-transform duration-500 group-hover:-rotate-45">
               <Arrow />
             </i>
           </Link>

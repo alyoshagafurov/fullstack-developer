@@ -59,10 +59,6 @@ export default async function AboutPage() {
       {/* The portrait, and how it started. */}
       <section className="hall grid gap-14 pb-28 md:pb-40 lg:grid-cols-12 lg:items-end">
         <div data-fade className="relative lg:col-span-6">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -inset-x-[12%] -top-[16%] bottom-[40%] bg-[radial-gradient(ellipse_50%_60%_at_50%_0%,rgb(255_236_204/0.16),transparent_70%)]"
-          />
           <div className="exhibit relative aspect-[4/5] overflow-hidden">
             <Image
               src="/me/leather.webp"
@@ -82,7 +78,7 @@ export default async function AboutPage() {
       </section>
 
       {/* The long wall of photographs. */}
-      <section data-gallery className="relative overflow-hidden bg-wall-2" aria-label={a.label}>
+      <section data-gallery className="relative overflow-hidden border-t border-wall-3" aria-label={a.label}>
         <div className="flex min-h-[100svh] flex-col justify-center py-24 lg:py-16">
           <ul data-gallery-track className="flex scroll-px-5 items-end gap-6 px-5 md:scroll-px-10 md:gap-[4vw] md:px-10 xl:px-[4.5rem]">
             {PHOTOS.map((name) => (
@@ -112,7 +108,7 @@ export default async function AboutPage() {
       </section>
 
       {/* What he turns down. */}
-      <section className="bg-wall-2 py-28 md:py-40">
+      <section className="border-t border-wall-3 py-28 md:py-40">
         <div className="hall grid gap-12 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-4">
             <p className="wall-note">{a.refuse[0]}</p>

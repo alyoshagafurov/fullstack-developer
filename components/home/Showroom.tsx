@@ -35,7 +35,7 @@ function Reveal({ children, delay = 0, className }: { children: React.ReactNode;
   );
 }
 
-const display = 'font-display font-black uppercase tracking-[-0.01em] text-balance';
+const display = 'font-display font-black tracking-[-0.03em] text-balance break-words';
 
 /* The one blue button. Every section that has a button has this one, and no other blue. */
 const primary = (size: 'md' | 'lg' = 'md') =>
@@ -230,7 +230,7 @@ export function Steps({
       <div className="hall">
         <div className="grid items-end gap-10 md:grid-cols-12 md:gap-12">
           <Reveal className={photo ? 'md:col-span-7' : 'md:col-span-12'}>
-            <h2 id="steps-title" className={`${display} max-w-[18ch] text-[clamp(2.5rem,5.4vw,5rem)] leading-[1.02]`}>
+            <h2 id="steps-title" className={`${display} max-w-[18ch] text-[clamp(2rem,4.2vw,4rem)] leading-[1.02]`}>
               {title}
             </h2>
           </Reveal>
@@ -592,7 +592,7 @@ export function Voices({
     <section data-tone="dark" aria-labelledby="voices-title" className="bg-wall py-24 text-bone md:py-36">
       <div className="hall">
         <Reveal className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <h2 id="voices-title" className={`${display} text-[clamp(2.5rem,5vw,4.5rem)] leading-none`}>
+          <h2 id="voices-title" className={`${display} text-[clamp(2rem,4.2vw,4rem)] leading-none`}>
             {title}
           </h2>
           <Link href={allHref} className={`${textLink()} self-start md:self-auto`}>
@@ -699,7 +699,7 @@ export function Prices({
     <section data-tone="dark" aria-labelledby="prices-title" className="bg-wall-2 py-24 text-bone md:py-36">
       <div className="hall grid gap-10 md:grid-cols-12 md:gap-12">
         <Reveal className="md:col-span-4">
-          <h2 id="prices-title" className={`${display} text-[clamp(2.5rem,5vw,4.5rem)] leading-none`}>
+          <h2 id="prices-title" className={`${display} text-[clamp(2rem,4.2vw,4rem)] leading-none`}>
             {title}
           </h2>
           <p className="mt-5 max-w-sm text-[1.0625rem] leading-relaxed text-bone-2">{sub}</p>
@@ -774,7 +774,7 @@ export function Finale({
               className="mx-auto mb-8 size-20 rounded-full object-cover ring-1 ring-white/15 md:size-24"
             />
           )}
-          <h2 id="final-title" className={`${display} mx-auto max-w-[17ch] text-[clamp(2.5rem,6.4vw,6.5rem)] leading-[1.02]`}>
+          <h2 id="final-title" className={`${display} mx-auto max-w-[17ch] text-[clamp(2rem,5vw,5rem)] leading-[1.02]`}>
             {title}
           </h2>
           <p className="mx-auto mt-6 max-w-xl text-[clamp(1.0625rem,1.6vw,1.375rem)] leading-relaxed text-bone-2">{sub}</p>

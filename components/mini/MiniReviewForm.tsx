@@ -2,15 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  genderLabel,
-  genders,
   reviewQuestions,
-  type Gender,
   type ReviewQuestionKey,
 } from '@/lib/content/review';
 import {
   box,
-  Choice,
   hint,
   MiniStage,
   primary,
@@ -55,7 +51,6 @@ export function MiniReviewForm() {
   const [company, setCompany] = useState('');
   const [text, setText] = useState('');
   const [rating, setRating] = useState(0);
-  const [gender, setGender] = useState<Gender | ''>('');
 
   const [error, setError] = useState('');
   const [formError, setFormError] = useState('');
@@ -111,7 +106,6 @@ export function MiniReviewForm() {
       if (value.length > 1200) return 'Слишком длинно — до 1200 знаков';
     }
     if (current.key === 'rating' && rating < 1) return 'Поставьте оценку';
-    if (current.key === 'gender' && !gender) return 'Выберите фото';
     return '';
   }
 
@@ -143,7 +137,6 @@ export function MiniReviewForm() {
           company,
           text,
           rating,
-          gender,
           website: website.current?.value ?? '',
           startedAt: startedAt.current,
           initData: app?.initData ?? '',
@@ -334,25 +327,6 @@ export function MiniReviewForm() {
               </fieldset>
             )}
 
-            {current.key === 'gender' && (
-              <fieldset>
-                <legend className="sr-only">Фото рядом с отзывом</legend>
-                <div className="grid gap-2">
-                  {genders.map((value) => (
-                    <Choice
-                      key={value}
-                      selected={gender === value}
-                      label={genderLabel[value]}
-                      onPick={() => {
-                        haptics.tap();
-                        setGender(value);
-                        setError('');
-                      }}
-                    />
-                  ))}
-                </div>
-              </fieldset>
-            )}
           </div>
 
           {error && (

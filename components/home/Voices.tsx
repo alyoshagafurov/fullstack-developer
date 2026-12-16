@@ -17,7 +17,6 @@ export type Voice = {
   company: string | null;
   text: string;
   rating: number | null;
-  gender: 'male' | 'female' | null;
 };
 
 type T = (ru: string, en: string, tg: string) => string;
@@ -30,13 +29,12 @@ function Star({ on }: { on: boolean }) {
   );
 }
 
-function Face({ voice }: { voice: Voice }) {
-  if (voice.gender) {
-    return <img className="v-face" src={voice.gender === 'male' ? '/avatars/man.webp' : '/avatars/woman.webp'} alt="" width={56} height={56} loading="lazy" />;
-  }
+/** The client's initials in a round frame; no photo stands in for one we do not have. */
+function Face({ name }: { name: string }) {
+  const initials = name.trim().split(/\s+/).slice(0, 2).map((w) => w.charAt(0).toUpperCase()).join('');
   return (
     <span className="v-face" aria-hidden>
-      {voice.name.trim().charAt(0).toUpperCase()}
+      {initials}
     </span>
   );
 }
@@ -47,7 +45,7 @@ export function Voices({ voices, t }: { voices: Voice[]; t: T }) {
   const row = useRow(count);
 
   return (
-    <section id="reviews" className="v-sec" aria-roledescription="carousel" aria-label={t('Отзывы', 'Reviews', 'Андешаҳо')}>
+    <section id="reviews" className="v-sec" data-tone="dark" aria-roledescription="carousel" aria-label={t('Отзывы', 'Reviews', 'Андешаҳо')}>
       <div className="s-wrap v-top">
         <h2>{t('Отзывы', 'Reviews', 'Андешаҳо')}</h2>
         <div className="v-tools">
@@ -67,7 +65,7 @@ export function Voices({ voices, t }: { voices: Voice[]; t: T }) {
       </div>
 
       {count > 0 ? (
-        <div ref={row.ref} className="v-track">
+        <div ref={row.ref} className="v-track" data-stop="reviews">
           {voices.map((v, i) => (
             <figure
               key={v.name + v.text.slice(0, 12)}
@@ -85,13 +83,10 @@ export function Voices({ voices, t }: { voices: Voice[]; t: T }) {
                 ) : (
                   <span />
                 )}
-                <span className="v-mark" aria-hidden>
-                  ”
-                </span>
               </div>
               <blockquote>{v.text}</blockquote>
               <figcaption>
-                <Face voice={v} />
+                <Face name={v.name} />
                 <span>
                   <b>{v.name}</b>
                   {v.company && <small>{v.company}</small>}
@@ -122,8 +117,8 @@ export function Voices({ voices, t }: { voices: Voice[]; t: T }) {
   );
 }
 
-type Fields = { name: string; company: string; text: string; rating: number; gender: '' | 'male' | 'female'; website: string };
-const empty: Fields = { name: '', company: '', text: '', rating: 0, gender: '', website: '' };
+type Fields = { name: string; company: string; text: string; rating: number; website: string };
+const empty: Fields = { name: '', company: '', text: '', rating: 0, website: '' };
 
 function ReviewDialog({ open, onClose, t }: { open: boolean; onClose: () => void; t: T }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -154,7 +149,6 @@ function ReviewDialog({ open, onClose, t }: { open: boolean; onClose: () => void
       next.text = t('Хотя бы пару предложений', 'A couple of sentences at least', 'Ақаллан ду ҷумла');
     if (fields.text.trim().length > 1200) next.text = t('До 1200 знаков', 'Up to 1200 characters', 'То 1200 аломат');
     if (!fields.rating) next.rating = t('Поставьте оценку', 'Pick a rating', 'Баҳо гузоред');
-    if (!fields.gender) next.gender = t('Выберите фото', 'Pick a photo', 'Суратро интихоб кунед');
     setErrors(next);
     return Object.keys(next).length === 0;
   }
@@ -261,20 +255,6 @@ function ReviewDialog({ open, onClose, t }: { open: boolean; onClose: () => void
                 ))}
               </div>
               {errors.rating && <em>{errors.rating}</em>}
-            </fieldset>
-
-            <fieldset className="v-pick">
-              <legend>{t('Фото рядом с отзывом', 'Photo beside the review', 'Сурат дар паҳлӯи андеша')}</legend>
-              <div>
-                {(['male', 'female'] as const).map((g) => (
-                  <label key={g} className={fields.gender === g ? 'on' : undefined}>
-                    <input type="radio" name="gender" value={g} checked={fields.gender === g} onChange={() => set('gender', g)} />
-                    <img src={g === 'male' ? '/avatars/man.webp' : '/avatars/woman.webp'} alt="" width={48} height={48} />
-                    <span>{g === 'male' ? t('Мужчина', 'Man', 'Мард') : t('Женщина', 'Woman', 'Зан')}</span>
-                  </label>
-                ))}
-              </div>
-              {errors.gender && <em>{errors.gender}</em>}
             </fieldset>
 
             {/* For bots only: people never see it */}

@@ -23,13 +23,9 @@ export default async function NotFound() {
 
   return (
     <section className="relative isolate min-h-[100svh] overflow-hidden">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_70%_30%,rgb(255_236_204/0.1),transparent_50%)]"
-      />
       <div className="hall flex min-h-[100svh] flex-col justify-end pt-32 pb-16 md:pb-24">
         <p className="lead-line text-bone-2">404</p>
-        <h1 className="hall-title mt-4 text-[clamp(3rem,9vw,9rem)]">
+        <h1 className="hall-title mt-4 text-[clamp(2.25rem,7vw,7rem)]">
           <Lines lines={[t.notFound.title]} />
         </h1>
         <div className="mt-14 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">

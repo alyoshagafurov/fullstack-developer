@@ -15,7 +15,7 @@ export function ServiceGrid({ lang, cards }: { lang: Locale; cards: ServiceCard[
           <Link
             key={card.slug}
             href={localePath(lang, `/services/${card.slug}`)}
-            className={`group flex flex-col rounded-3xl bg-wall-2 p-6 transition-colors md:p-8 ${card.image ? 'md:col-span-2' : ''}`}
+            className={`group flex flex-col rounded-3xl border border-wall-3 p-6 transition-colors hover:border-bone md:p-8 ${card.image ? 'md:col-span-2' : ''}`}
           >
             {card.image && (
               <img
@@ -29,7 +29,7 @@ export function ServiceGrid({ lang, cards }: { lang: Locale; cards: ServiceCard[
             )}
             <h2 className="text-2xl font-semibold tracking-tight text-bone">{card.title}</h2>
             <p className="mt-2 mb-5 text-bone-2">{card.line}</p>
-            {card.price && <p className="mt-auto font-medium text-(--price)">{card.price}</p>}
+            {card.price && <p className="mt-auto font-medium figures">{card.price}</p>}
           </Link>
         ))}
       </div>

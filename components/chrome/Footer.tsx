@@ -37,11 +37,11 @@ export async function Footer() {
   ];
 
   return (
-    <footer data-tone="dark" className="bg-wall-2 text-[0.8125rem] text-bone">
+    <footer data-tone="dark" className="border-t border-seam bg-wall text-[0.8125rem] text-bone">
       <div className="hall pt-14 pb-32 md:pb-12">
         <div className="flex flex-col gap-14 md:flex-row md:justify-between">
           <div className="max-w-xs">
-            <Logo className="h-6 w-auto dark:invert" />
+            <Logo className="h-12 w-auto" />
             <p className="wall-note mt-6">{t.footer.statement}</p>
             {/*
              * The local page, linked from every page so it is never an orphan.

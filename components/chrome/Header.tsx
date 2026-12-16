@@ -7,6 +7,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { localePath, stripLocale, type Locale } from '@/lib/i18n';
 import type { Dictionary } from '@/lib/i18n/en';
 import { site } from '@/lib/content/site';
+import { Logo } from '@/components/ui/Logo';
 import { ArrowIcon, WhatsAppIcon } from '@/components/museum/Icons';
 
 /*
@@ -99,7 +100,7 @@ export function Header({
       <div
         data-tone={open ? 'light' : under}
         className={`fixed inset-x-0 top-0 z-50 text-bone transition-[background-color,border-color] duration-300 ${
-          moved && !open ? 'border-b border-seam bg-wall/80 backdrop-blur-xl' : 'border-b border-transparent bg-transparent'
+          moved && !open ? 'border-b border-seam bg-wall' : 'border-b border-transparent bg-transparent'
         }`}
       >
         <div className="hall-wide flex h-14 items-center justify-between gap-4 md:h-16">
@@ -109,11 +110,7 @@ export function Header({
             onClick={() => setOpen(false)}
             className="inline-flex min-h-11 items-center px-1"
           >
-            {/* the wordmark drawn in the band's text colour: black on cream, white on black */}
-            <span
-              aria-hidden
-              className="block h-6 w-[2.15rem] bg-current [mask:url(/brand/wordmark.webp)_center/contain_no-repeat]"
-            />
+            <Logo drop className="h-7 w-auto" />
           </Link>
 
           <nav aria-label={copy.header.sections} className="hidden lg:block">
@@ -123,7 +120,7 @@ export function Header({
                   <Link
                     href={item.href}
                     aria-current={current === stripLocale(item.href) ? 'page' : undefined}
-                    className="inline-flex min-h-11 items-center px-3 text-[0.9375rem] font-normal text-bone/70 transition-colors hover:text-bone aria-[current=page]:text-bone"
+                    className="inline-flex min-h-11 items-center px-3 text-[0.9375rem] font-medium text-bone-2 transition-colors hover:text-bone aria-[current=page]:text-bone"
                   >
                     {item.label}
                   </Link>
@@ -136,7 +133,7 @@ export function Header({
             <LangSwitch lang={lang} label={copy.header.language} />
             <Link
               href={href('/start')}
-              className="ml-1 hidden min-h-11 items-center rounded-full bg-action px-5 text-sm font-medium text-wall transition-[background-color,scale] duration-200 hover:bg-action-2 active:scale-[0.97] active:bg-action-3 md:inline-flex"
+              className="ml-1 hidden min-h-11 items-center rounded-full bg-bone px-5 text-sm font-semibold text-wall transition-[background-color,scale] duration-200 hover:bg-bone/80 active:scale-[0.97] md:inline-flex"
             >
               {copy.getQuote}
             </Link>
@@ -247,7 +244,7 @@ function LangSwitch({ lang, label }: { lang: Locale; label: string }) {
           window.location.assign(localePath(other, path));
         }}
         // a 44px target for a thumb; the visible circle stays the small 36px one
-        className="group inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-[0.75rem] font-semibold text-bone/80 transition-colors hover:text-bone"
+        className="group inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-[0.75rem] font-semibold text-bone transition-colors hover:text-bone"
       >
         <span className="inline-flex size-9 items-center justify-center rounded-full transition-colors group-hover:bg-bone/10">
           {other.toUpperCase()}

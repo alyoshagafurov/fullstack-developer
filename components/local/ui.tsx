@@ -5,7 +5,7 @@
  * the site's stroke. Nothing here runs in the browser.
  */
 
-export const display = 'font-display font-black uppercase tracking-[-0.01em] text-balance';
+export const display = 'font-display font-black tracking-[-0.03em] text-balance break-words';
 
 /* The one blue button: "start a project", and nothing else is blue. */
 export const primary = (size: 'md' | 'lg' = 'md') =>

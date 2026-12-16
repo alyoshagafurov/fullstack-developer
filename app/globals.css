@@ -454,53 +454,52 @@ html:has([data-mini]) {
 }
 
 /*
- * The public site in the logo's colours: black on cream, white on black, and
- * cherry only as a small accent: buttons, prices, marks. Never a background.
+ * The public site wears the brand: every colour and face below is a token
+ * from app/tokens.css (brand/tokens.json).
  *
- *   light  — cream paper, black ink, cherry button (the default)
- *   dark   — black band, white ink, white button (cherry is lost on black)
+ *   light  — cream ground, black ink, cherry button (the default)
+ *   dark   — black band, cream ink, cream button (cherry is lost on black)
  *
  * Scoped to the site's body, so the Mini App keeps its own look.
  */
 body.museum,
-.museum [data-tone='light'] {
-  --price: #660c0f;
-  --color-wall: #f9f5ec;
-  --color-wall-2: #ffffff;
-  --color-wall-3: rgb(0 0 0 / 0.12);
-  --color-bone: #000000;
-  --color-bone-2: rgb(0 0 0 / 0.7);
-  --color-bone-3: rgb(0 0 0 / 0.58);
-  --color-brass: #000000;
-  --color-brass-2: #660c0f;
-  --color-action: #660c0f;
-  --color-action-2: #7d1216;
-  --color-action-3: #4d080a;
-  --color-seam: rgb(0 0 0 / 0.12);
-  --color-seam-2: rgb(0 0 0 / 0.26);
-  --font-display: var(--font-hero), 'Arial Narrow', system-ui, sans-serif;
+.museum [data-tone] {
+  --color-wall: var(--ground);
+  --color-wall-2: var(--soft);
+  --color-wall-3: var(--hair);
+  --color-bone: var(--ink);
+  --color-bone-2: var(--muted);
+  --color-bone-3: var(--muted);
+  --color-brass: var(--ink);
+  --color-brass-2: var(--ink);
+  --color-action: var(--cherry);
+  --color-action-2: color-mix(in srgb, var(--cherry) 82%, var(--black));
+  --color-action-3: color-mix(in srgb, var(--cherry) 64%, var(--black));
+  --color-seam: var(--hair);
+  --color-seam-2: var(--edge);
+  --font-display: var(--font-brand);
+  --font-text: var(--font-brand);
+  --font-hand: var(--font-brand);
+  /* two weights only: 800 for headlines, 500 for text */
+  --font-weight-light: 500;
+  --font-weight-normal: 500;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 800;
+  --font-weight-black: 800;
 }
 .museum [data-tone='dark'] {
-  --price: #ffffff;
-  --color-wall: #000000;
-  --color-wall-2: #141414;
-  --color-wall-3: rgb(255 255 255 / 0.18);
-  --color-bone: #ffffff;
-  --color-bone-2: rgb(255 255 255 / 0.74);
-  --color-bone-3: rgb(255 255 255 / 0.58);
-  --color-brass: #ffffff;
-  --color-brass-2: #ffffff;
-  --color-action: #ffffff;
-  --color-action-2: #f9f5ec;
-  --color-action-3: #e9e3d6;
-  --color-seam: rgb(255 255 255 / 0.16);
-  --color-seam-2: rgb(255 255 255 / 0.32);
+  --color-action: var(--cream);
+  --color-action-2: color-mix(in srgb, var(--cream) 88%, var(--black));
+  --color-action-3: color-mix(in srgb, var(--cream) 76%, var(--black));
 }
 .museum .bg-action {
   color: var(--color-wall);
 }
-.museum .text-\[\#e30000\] {
-  color: #b3141a;
+/* Figures are always Outfit ExtraBold */
+.museum .figures {
+  font-family: var(--font-numerals);
+  font-weight: 800;
 }
 .museum ::placeholder {
   color: var(--color-bone-3);
@@ -508,14 +507,14 @@ body.museum,
 
 @layer base {
   html:has(body.museum) {
-    background: #f9f5ec;
+    background: #faf5ed;
   }
 
   body.museum {
     background: var(--color-wall);
     color: var(--color-bone);
     font-family: var(--font-text);
-    font-weight: 400;
+    font-weight: 500;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -529,11 +528,7 @@ body.museum,
     color: var(--color-wall);
   }
 
-  /*
-   * The focus ring takes the band's text colour: white on black, ink on white.
-   * Both are the strongest contrast the band has (over 15:1), and it stays
-   * visible around the blue button too, since the ring sits outside it.
-   */
+  /* The focus ring takes the band's text colour: the strongest contrast it has. */
   .museum :focus-visible {
     outline: 2px solid var(--color-brass);
     outline-offset: 3px;
@@ -547,56 +542,37 @@ body.museum,
 }
 
 @layer components {
-  /*
-   * The headline. Bogle ships one heavy weight; font-synthesis stops the
-   * browser from thickening it further, while the Cyrillic fallback is asked
-   * for its own heaviest cut.
-   */
+  /* Headlines: Montserrat ExtraBold, ordinary case. */
   .hall-title,
   .room-title,
   .mega {
     font-family: var(--font-display);
     font-weight: 800;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.03em;
     text-wrap: balance;
-  }
-
-  .hall-title,
-  .mega {
-    font-weight: 900;
-    text-transform: uppercase;
+    overflow-wrap: break-word;
   }
 
   .hall-title {
-    font-size: clamp(3rem, 9vw, 9rem);
-    line-height: 0.86;
+    font-size: clamp(2.25rem, 6.2vw, 6rem);
+    line-height: 1;
   }
 
   .room-title {
-    font-size: clamp(1.5rem, 3vw, 2.5rem);
-    line-height: 1;
-    letter-spacing: -0.025em;
+    font-size: clamp(1.375rem, 2.4vw, 2.125rem);
+    line-height: 1.1;
   }
 
   /* The one giant word that fills a screen's width. */
   .mega {
-    font-size: clamp(4.5rem, 21vw, 22rem);
-    line-height: 0.8;
-    letter-spacing: -0.055em;
-  }
-
-  /* The handwritten accent. */
-  .hand {
-    font-family: var(--font-hand);
-    font-weight: 400;
-    letter-spacing: 0;
-    text-transform: none;
+    font-size: clamp(4rem, 17vw, 18rem);
+    line-height: 0.9;
   }
 
   /* The one quiet line under a headline — thin. */
   .lead-line {
     font-family: var(--font-text);
-    font-weight: 400;
+    font-weight: 500;
     font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
     line-height: 1.5;
     color: var(--color-bone-2);
@@ -606,7 +582,7 @@ body.museum,
   /* The small text tucked in a corner. */
   .wall-note {
     font-family: var(--font-text);
-    font-weight: 400;
+    font-weight: 500;
     font-size: 0.9375rem;
     line-height: 1.6;
     color: var(--color-bone-2);
@@ -616,11 +592,9 @@ body.museum,
 
   .wall-label {
     font-family: var(--font-text);
-    font-weight: 500;
-    font-size: 0.75rem;
-    line-height: 1.3;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font-weight: 600;
+    font-size: 0.875rem;
+    line-height: 1.4;
     color: var(--color-bone-2);
   }
 
@@ -656,7 +630,7 @@ body.museum,
   .exhibit {
     position: relative;
     overflow: hidden;
-    border-radius: 20px;
+    border-radius: var(--radius-card);
     background: var(--color-wall-2);
   }
 
@@ -688,7 +662,7 @@ body.museum,
       transform 300ms var(--ease-gallery);
   }
 
-  /* The primary action, Apple's way: one blue, and only for "start a project". */
+  /* The primary action: cherry on cream, cream on black. */
   .btn-bone,
   .btn-brand {
     background: var(--color-action);
@@ -698,11 +672,6 @@ body.museum,
   .btn-bone:hover,
   .btn-brand:hover {
     background: var(--color-action-2);
-  }
-
-  [data-tone='brand'] .btn-brand {
-    background: #fff;
-    color: #2433ff;
   }
 
   .btn-bone:hover,
@@ -836,7 +805,6 @@ body.museum,
 .museum .form-room input:focus,
 .museum .form-room textarea:focus {
   border-color: var(--color-bone);
-  box-shadow: 0 0 0 4px rgb(18 18 18 / 0.12);
 }
 
 /* An endless line, paused for anyone who asked for less motion. */

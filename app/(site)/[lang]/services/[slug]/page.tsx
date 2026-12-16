@@ -95,8 +95,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 /* ------------------------------------------------------------ the bands -- */
 
-const display = 'font-display font-black uppercase tracking-[-0.01em] text-balance';
-const heading = `${display} text-[clamp(2.5rem,5vw,4.5rem)] leading-[1.02]`;
+const display = 'font-display font-black tracking-[-0.03em] text-balance break-words';
+const heading = `${display} text-[clamp(2rem,4.2vw,4rem)] leading-[1.02]`;
 const corner = 'mt-5 max-w-sm text-[1.0625rem] leading-relaxed text-bone-2';
 
 /** A black or a cream band with one heading; the header follows its tone. */
@@ -231,7 +231,7 @@ export default async function ServicePage({ params }: Params) {
       render: (bg) => (
         <Band key="price" id="price" bg={bg} label={labels.budget}>
           <div className="hall flex flex-col gap-10 md:flex-row md:items-end md:justify-between">
-            <p data-fade className={`${display} text-[clamp(3rem,9vw,9rem)] leading-[0.95] text-(--price)`}>
+            <p data-fade className={`${display} text-[clamp(2.25rem,7vw,7rem)] leading-[0.95] figures`}>
               {figure}
             </p>
             <p className="wall-note md:text-right">
@@ -366,7 +366,7 @@ export default async function ServicePage({ params }: Params) {
                           <span className="font-display text-[clamp(1.25rem,2vw,1.75rem)] leading-tight font-semibold tracking-[-0.02em] decoration-1 underline-offset-[0.2em] group-hover:underline">
                             {row.title}
                           </span>
-                          <span className="text-right text-[1.0625rem] font-medium text-(--price) tabular-nums md:text-lg">
+                          <span className="text-right text-[1.0625rem] font-medium figures tabular-nums md:text-lg">
                             {price(row.price) ?? t.common.priceOnRequest}
                           </span>
                           {row.term && <span className="col-span-2 text-[0.875rem] text-bone-3">{row.term}</span>}
